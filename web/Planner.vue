@@ -1,7 +1,7 @@
 <script setup>
 import {computed,ref} from 'vue'
 import {RefreshCw,CalendarDays,Bookmark,UsersRound,Clock3,ArrowRight,ChevronDown,Check} from '@lucide/vue'
-import {db,recipes,api,toast,auth,round,photo,products} from './store'
+import {db,recipes,api,toast,auth,round,photo,products,eggWeight} from './store'
 const state=ref(Number(sessionStorage.getItem('meal-tab')||0))
 const profile=computed(()=>db.profiles[state.value])
 const current=computed(()=>db.plans[state.value])
@@ -103,8 +103,10 @@ async function run(mode,index,event){
       <div class="legend"><span v-for="(slot,i) in slots"><i/>{{slot}} · {{totals[i]}}</span></div>
       <p>Белки {{macros[0]}} г · Жиры {{macros[1]}} г · Углеводы {{macros[2]}} г</p>
     </div>
+    <p v-if="ingredients.qe" class="ingredientNotice">Меню включает перепелиные яйца. При аллергии на куриное яйцо используйте их только при подтверждённой переносимости.</p>
+    <p v-if="ingredients.fl" class="ingredientNotice">Универсальная мука Garnec содержит рисовую муку и тапиоковый крахмал. Семейное исключение касается готовой смеси.</p>
     <details class="shopping"><summary>Ингредиенты {{whole?'для всей семьи':'на день'}} <ChevronDown/></summary>
-      <ul class="ingredients"><li v-for="(g,id) in ingredients"><span>{{products[id].name}}</span><i></i><strong>{{round(g)}} {{id==='w'?'мл':'г'}}</strong></li></ul></details>
+      <ul class="ingredients"><li v-for="(g,id) in ingredients"><span>{{products[id].name}}<small v-if="id==='qe'" class="eggEquivalent">Для покупки ≈ {{Math.ceil(g/eggWeight-1e-8)}} шт. Вес без скорлупы.</small></span><i></i><strong>{{round(g)}} {{id==='w'?'мл':'г'}}</strong></li></ul></details>
     <template v-for="slot in slots">
       <h3>{{slot}}</h3>
       <div class="mealRow" v-for="p in current.items.filter(v=>v.meal===slot)" :key="p.id">

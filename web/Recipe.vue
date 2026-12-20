@@ -4,7 +4,7 @@ import Reviews from './Reviews.vue'
 import {Pencil,RotateCcw,Snowflake} from '@lucide/vue'
 import {berryVariant} from './berries'
 import {ArrowLeft,Printer,Heart,Star,UsersRound,Clock3,Flame,Minus,Plus,ScanLine,Info,Check,Timer,ChefHat} from '@lucide/vue'
-import {db,products,go,fav,photo,round,rate,units,safeTemp,openPackage,load,toast,ui} from './store'
+import {db,products,go,fav,photo,round,rate,units,safeTemp,eggWeight,openPackage,load,toast,ui} from './store'
 const props=defineProps({dish:Object})
 const blue=ref(['bbf','bbh'].includes(ui.blue)?ui.blue:'bb')
 const rasp=ref(['ras','rasf','rash'].includes(ui.rasp)?ui.rasp:'')
@@ -40,6 +40,17 @@ function changeBerry(choice,value){
   checked.value=[]
   const suffix=blue.value==='bb'&&!rasp.value?'':'/'+blue.value+(rasp.value?'/'+rasp.value:'')
   history.replaceState(null,'','#/recipe/'+props.dish.id+suffix)
+}
+const eggCount=computed(()=>format(r.value.ingredients.qe*factor.value/eggWeight))
+async function editEggs(){
+  await editWeight({id:'qe'})
+  await nextTick()
+  const input=document.getElementById('eggs')
+  input.focus()
+  input.select()
+}
+function enterEggs(value){
+  amount.value=/^\d{1,5}$/.test(value)?String(Number(value)*eggWeight):''
 }
 function reset(){
   count.value=4;anchor.value='';split.value=0;amount.value=''
@@ -90,6 +101,10 @@ function toggle(i){checked.value=checked.value.includes(i)?checked.value.filter(
   <span><UsersRound/>{{valid?format(servings)+' '+unitsCount:'Уточните вес'}}</span><span><Clock3/>{{r.minutes}} мин всего</span>
   <span><Timer/>{{r.active}} мин работы</span><span><Flame/>{{valid?Math.round(perPlate[0]):'—'}} ккал на порцию</span>
 </div>
+<aside class="ingredientNotice" v-if="r.ingredients.qe||r.ingredients.fl">
+  <p v-if="r.ingredients.qe"><b>Только перепелиные яйца в скорлупе.</b> При аллергии на куриное яйцо возможна перекрёстная реакция. Давайте ребёнку только при подтверждённой переносимости перепелиных яиц.</p>
+  <p v-if="r.ingredients.fl"><b>Мука Garnec «Универсальная без глютена».</b> В смеси есть рисовая мука и тапиоковый крахмал. Семейное исключение действует только для этой смеси.</p>
+</aside>
 <section v-if="dish.berries" class="berryBox" aria-label="Варианты с ягодами">
   <div class="berryChoices">
     <div><h3>Свежие или замороженные?</h3><small>Выберите ягоды, чтобы обновить шаги и расчёт.</small></div>
@@ -148,7 +163,11 @@ function toggle(i){checked.value=checked.value.includes(i)?checked.value.filter(
     <p v-if="r.pieces&&valid" class="yield">Выход {{r.pieces*factor%1?'≈':'·'}} {{format(r.pieces*factor)}} шт. по {{Math.round(r.values[0]/r.pieces)}} ккал</p>
     <ul class="ingredients">
       <li v-for="p in weights" :key="p.id">
-        <span>{{p.name}}</span><i></i>
+        <span>{{p.name}}<template v-if="p.id==='qe'">
+          <button v-if="anchor!=='qe'" class="link editEggs" @click="editEggs">≈ {{eggCount}} шт. <Pencil/></button>
+          <label v-else class="gramEdit eggEdit"><input id="eggs" inputmode="numeric" autocomplete="off" type="number" step="1" min="1" max="99999" aria-label="Количество перепелиных яиц" :value="valid?Math.round(number(amount)/eggWeight*100)/100:''" @input="enterEggs($event.target.value)" @keydown.enter="$event.target.blur()" @keydown.esc="reset"> шт.</label>
+          <small class="eggEquivalent"><span class="printWeight">≈ {{eggCount}} шт. · </span>Вес без скорлупы, около {{eggWeight}} г за штуку</small>
+        </template></span><i></i>
         <label v-if="anchor===p.id" class="gramEdit"><input id="grams" v-model="amount" :aria-label="'Количество — '+p.name" :aria-invalid="!valid" type="text" inputmode="decimal" maxlength="10" @keydown.enter="$event.target.blur()" @keydown.esc="reset">{{p.id==='w'?'мл':'г'}}</label>
         <button v-else class="weight" :aria-label="'Пересчитать по весу — '+p.name" @click="editWeight(p)"><strong>{{valid?p.grams:'—'}} {{p.id==='w'?'мл':'г'}}</strong><Pencil/></button>
         <strong class="printWeight">{{valid?p.grams:'—'}} {{p.id==='w'?'мл':'г'}}</strong>

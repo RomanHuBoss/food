@@ -11,7 +11,8 @@ export const round=n=>Math.round(n*10)/10
 export const units=(n,forms=['рецепт','рецепта','рецептов'])=>forms[(n%100>=11 && n%100<=14)?2:n%10===1?0:[2,3,4].includes(n%10)?1:2]
 export const norm=s=>s.toLowerCase().replaceAll('ё','е').replace(/пат[ие]с+ьер/g,'патисьер').replace(/dr\.?\s*k[oö]rner|доктор корнер/g,'drkorner').trim()
 export const categoryName=p=>['bf','bm'].includes(p.id)?'Говядина':['leg','ch','ct'].includes(p.id)?'курица мясо птица':p.id==='tu'?'индейка мясо птица':p.id==='ra'?'кролик мясо':p.category
-export const matches=(p,q)=>norm(p.name+' '+categoryName(p)+' '+(p.id==='zu'?'кабачок':p.id==='crumb'?'печенье хлебцы корнер':p.id.startsWith('ras')?'малиной малину '+(p.id==='rasf'?'замороженная малина':''):p.id==='bbf'?'замороженная голубика':'')).includes(norm(q))
+const aliases={qe:'яйца перепелиные перепелиных яиц яйцо перепелиное с перепелиными яйцами',fl:'гарнец универсальная мука garnec мука гарнец'}
+export const matches=(p,q)=>norm(p.name+' '+(aliases[p.id]||'')+' '+categoryName(p)+' '+(p.id==='zu'?'кабачок':p.id==='crumb'?'печенье хлебцы корнер':p.id.startsWith('ras')?'малиной малину '+(p.id==='rasf'?'замороженная малина':''):p.id==='bbf'?'замороженная голубика':'')).includes(norm(q))
 export function go(path='home'){
   const dest='#/'+path
   if(location.hash===dest) route()
@@ -21,15 +22,20 @@ let prev=0
 export function route(){
   const [page,id,blue,rasp]=location.hash.replace(/^#\/?/,'').split('/')
   const next=['home','recipe','favorites','planner','products','info','moderation'].includes(page)?page:'home'
-  const back=ui.page==='recipe' && next===ui.origin
-  const baking=page==='baking'&&!back
-  if(baking){clear();filters.category='Выпечка'}
-  if(next==='recipe' && ui.page!=='recipe' && ui.routed){prev=window.scrollY;ui.origin=ui.page}
+  const back=ui.page==='recipe' && next===ui.origin && location.hash===ui.originHash
+  const collection=['baking','quail','garnec','omelets'].includes(page)&&!back
+  if(collection){
+    clear()
+    if(page==='baking')filters.category='Выпечка'
+    else if(page==='omelets'){filters.category='Завтраки';filters.kind='Омлеты'}
+    else filters.items=[page==='quail'?'qe':'fl']
+  }
+  if(next==='recipe' && ui.page!=='recipe' && ui.routed){prev=window.scrollY;ui.origin=ui.page;ui.originHash=ui.currentHash}
   ui.routed=true
-  Object.assign(ui,{page:next,id:Number(id),blue,rasp,modal:''})
+  Object.assign(ui,{page:next,id:Number(id),blue,rasp,currentHash:location.hash,modal:''})
   const title=recipes.value[id]?.name||({home:'Рецепты',products:'Продукты',planner:'Меню на день',favorites:'Избранное',info:'О продуктах',moderation:'Модерация отзывов'})[next]
   document.title=(title||'Рецепты')+' · Семейный стол'
-  requestAnimationFrame(()=>baking?document.getElementById('list')?.scrollIntoView():window.scrollTo(0,back?prev:0))
+  requestAnimationFrame(()=>collection?document.getElementById('list')?.scrollIntoView():window.scrollTo(0,back?prev:0))
 }
 export function clear(){
   Object.assign(filters,{category:'Все',kind:'Все виды',search:'',items:[],mode:'all',quick:false,ready:false,sort:'default'})
@@ -95,8 +101,14 @@ export async function rate(id,stars){
     }catch(err){toast(err.message)}
   })
 }
+export const eggWeight=9
 export function safeTemp(r){
   const has=(...keys)=>keys.some(k=>k in r.ingredients)
+  if(has('qe')){
+    if([158,159,160].includes(r.id))return 'Для яиц вкрутую опустите их ложкой в кипящую воду примерно на 4–5 минут. Охладите в холодной воде и очистите. Белок и желток должны полностью затвердеть.'
+    if([153,154,155].includes(r.id))return 'Доведите омлет минимум до 71 °C в самой толстой части. В центре не должно оставаться жидкой яичной смеси.'
+    return ''
+  }
   if(has('ch','ct','leg','tu'))return 'Птица должна прогреться внутри до 74 °C. Проверяйте самую толстую часть, подальше от кости.'
   if(has('sa','co'))return 'Сначала удалите все кости. '+(r.id===59?'В центре котлет нужно 71 °C.':'Доведите рыбу до 63 °C в центре и сразу снимите с огня.')
   if(has('ra','bm','ve')||r.id===53)return r.id===49?'В центре запеканки нужно 74 °C.':'Прогрейте мясо в центре как минимум до 71 °C.'

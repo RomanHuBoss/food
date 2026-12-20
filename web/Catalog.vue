@@ -5,11 +5,18 @@ import {db,ui,recipes,products,filters as f,photo,units,fav,clear,go,auth,pageSi
 import Products from './Products.vue'
 import {berryVariant} from './berries'
 const groups=[['Все',LayoutGrid],['Завтраки',Coffee],['Супы',Soup],['Горячее',CookingPot],['Каши',Utensils],['Гарниры',Carrot],['Салаты',Salad],['Закуски',Cherry],['Десерты',CakeSlice],['Выпечка',Croissant]]
-const kinds=['Все виды','Сочники','Тарты','Торты','Печенье','Оладьи','Блины','Пончики','Со сливками','Булочки и кексы']
-const desserts=['Все виды','Кремы','С Dr.Korner']
+const special={'С перепелиными яйцами':'qe','На муке Garnec':'fl','Со сливками':'cream','С Dr.Korner':'crumb'}
+const kinds={
+  Завтраки:['Все виды','Омлеты','С перепелиными яйцами','На муке Garnec'],
+  Десерты:['Все виды','Кремы','С Dr.Korner'],
+  Выпечка:['Все виды','С перепелиными яйцами','На муке Garnec','Сочники','Тарты','Торты','Печенье','Оладьи','Блины','Пончики','Вафли','Запеканки','Со сливками','Булочки и кексы']
+}
 function choose(name){
   f.category=name;f.kind='Все виды'
-  if(location.hash==='#/baking'&&name!=='Выпечка')history.replaceState(null,'','#/home')
+  if(location.hash==='#/omelets'||(location.hash==='#/baking'&&name!=='Выпечка')){
+    history.replaceState(null,'','#/home')
+    ui.currentHash=location.hash
+  }
 }
 const slides=[[6,'Тыквенный суп','с кукурузой','/hero.webp'],[1,'Нежный лосось','с брокколи','/salmon.webp'],[3,'Печёные яблоки','с голубикой','/apple.webp']]
 const slide=ref(0)
@@ -26,8 +33,7 @@ const sorted=computed(()=>{
     if(favorites)return db.favorites.includes(r.id)
     if(f.category!=='Все'&&r.category!==f.category||f.quick&&r.minutes>30||f.ready&&r.missing.length)return false
     const keys=Object.keys(r.ingredients)
-    if(f.category==='Выпечка' && f.kind!=='Все виды' && (f.kind==='Со сливками'?!keys.includes('cream'):r.kind!==f.kind))return false
-    if(f.category==='Десерты' && f.kind!=='Все виды' && (f.kind==='С Dr.Korner'?!keys.includes('crumb'):r.kind!==f.kind))return false
+    if(f.kind!=='Все виды' && (special[f.kind]?!keys.includes(special[f.kind]):r.kind!==f.kind))return false
     if(f.search&&!norm(r.name+' '+r.category+' '+(r.kind||'')).includes(norm(f.search))&&!keys.some(k=>matches(products.value[k],f.search)))return false
     return !f.items.length||f.items[f.mode==='all'?'every':'some'](k=>keys.includes(k))
   })
@@ -71,8 +77,8 @@ function change(i){slide.value=(slide.value+i+slides.length)%slides.length}
   <div class="groups">
     <button v-for="[name,icon] in groups" :key="name" class="chip" :class="{chosen:f.category===name}" :aria-pressed="f.category===name" @click="choose(name)"><component :is="icon"/>{{name}}</button>
   </div>
-  <div v-if="['Выпечка','Десерты'].includes(f.category)" class="categories" aria-label="Подкатегории">
-    <button v-for="name in f.category==='Выпечка'?kinds:desserts" :key="name" :class="{chosen:f.kind===name}" :aria-pressed="f.kind===name" @click="f.kind=name">{{name}}</button>
+  <div v-if="kinds[f.category]" class="categories" aria-label="Подкатегории">
+    <button v-for="name in kinds[f.category]" :key="name" :class="{chosen:f.kind===name}" :aria-pressed="f.kind===name" @click="f.kind=name">{{name}}</button>
   </div>
   <div v-if="extra" class="facets">
     <strong v-if="f.items.length>1">{{f.mode==='all'?'Все из списка':'Любой из списка'}}</strong>
@@ -93,6 +99,7 @@ function change(i){slide.value=(slide.value+i+slides.length)%slides.length}
       <div class="cardText">
         <div class="smallType">{{r.kind||r.category}}<span v-if="r.votes" class="score"><Star/>{{r.rating.toFixed(1)}} · {{r.votes}}</span></div>
         <h3>{{r.name}}</h3>
+        <small v-if="r.ingredients.qe" class="withEggs">Перепелиные яйца</small>
         <small v-if="r.rasp" class="berryCaution">С малиной · с осторожностью</small>
         <small v-else-if="r.blue==='bbf'">С замороженной голубикой</small>
         <div class="meta"><span><Clock3/>{{r.minutes}} мин</span><span><Flame/>{{Math.round(r.values[0]/4)}} ккал</span></div>

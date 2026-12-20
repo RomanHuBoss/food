@@ -31,8 +31,8 @@ class CookbookTests(TestCase):
     def test_seed_calories_images(self):
         call_command("seed", stdout=StringIO())
         meals, _ = dishes(AnonymousUser())
-        self.assertEqual(len(meals), 152)
-        self.assertEqual(sum(not m["missing"] for m in meals.values()), 110)
+        self.assertEqual(len(meals), 170)
+        self.assertEqual(sum(not m["missing"] for m in meals.values()), 121)
         self.assertEqual(len({m["name"] for m in meals.values()}), len(meals))
         foods = {p.id:p for p in Ingredient.objects.all()}
         for entry in meals.values():
@@ -172,7 +172,7 @@ class CookbookTests(TestCase):
         catalog,_=dishes(AnonymousUser())
         self.assertEqual(catalog[21]["ingredients"]["salt"],4)
         self.assertFalse(catalog[21]["missing"])
-        self.assertEqual(len([v for v in catalog.values() if v["category"]=="Выпечка"]),28)
+        self.assertEqual(len([v for v in catalog.values() if v["category"]=="Выпечка"]),37)
         self.assertEqual(len([v for v in catalog.values() if v["kind"]=="Кремы"]),4)
         self.assertFalse(catalog[149]["missing"])
         self.assertEqual(set(catalog[149]["ingredients"]), {"pu","ap","sug","mi","w"})
@@ -192,6 +192,36 @@ class CookbookTests(TestCase):
                          "Рисовые хлебцы Dr.Korner с молочным шоколадом")
         self.assertEqual({i:set(r["missing"]) for i,r in catalog.items() if "crumb" in r["ingredients"]},
                          {146:{"cream","curd"}, 147:{"but","curd","cream","coc"}, 148:{"cream"}})
+
+    def test_garnec_and_quail(self):
+        catalog,_=dishes(AnonymousUser())
+        ingredients={p.id:p for p in Ingredient.objects.all()}
+        self.assertEqual(ingredients["fl"].row,342)
+        self.assertEqual(ingredients["fl"].values,[370,5,1,83])
+        self.assertEqual(ingredients["qe"].row,14)
+        self.assertEqual(ingredients["qe"].values,[158,13.05,11.09,0.41])
+        self.assertFalse(ingredients["fl"].packaged or ingredients["qe"].packaged)
+        self.assertFalse(Ingredient.objects.filter(row__in=[9,10,11,12,13,326,339]).exists())
+        self.assertEqual([x for x in range(1,153) if "fl" in catalog[x]["ingredients"]],
+                         [115,*range(118,145)])
+        self.assertEqual(sum("fl" in d["ingredients"] for d in catalog.values()),37)
+        self.assertEqual(sum("qe" in d["ingredients"] for d in catalog.values()),18)
+        for dish in catalog.values():
+            if "fl" in dish["ingredients"]:
+                text=" ".join([dish["name"],*dish["steps"]]).lower()
+                self.assertIn("garnec",text)
+                self.assertNotIn("рисов",text)
+                self.assertEqual("крахмал" in text,"st" in dish["ingredients"])
+            if "qe" in dish["ingredients"]:
+                self.assertEqual(dish["ingredients"]["qe"] % 9,0)
+                self.assertIn("перепел"," ".join(dish["steps"]).lower())
+            self.assertFalse({"fl","qe"} & set(dish["missing"]))
+            for index in range(4):
+                expected=sum(ingredients[k].values[index]*g for k,g in dish["ingredients"].items())/100
+                self.assertAlmostEqual(dish["values"][index],expected,delta=0.005001)
+        self.assertFalse(catalog[153]["missing"])
+        self.assertFalse(catalog[162]["missing"])
+        self.assertEqual(set(catalog[157]["missing"]),{"milk","but"})
 
     def test_berry_options(self):
         for key in ["bb","ras"]:

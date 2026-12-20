@@ -9,11 +9,18 @@ from menu.models import Ingredient, Recipe, Portion
 WHOLE = {19,20,21,22,24,35,36,37,44,45,50,51,52,53,60,62,74,79,82,85,
          90,99,108,111,114,115,117,118,127,128,129,132,134,153,158,161,
          204,209,246,414,419,472}
-# The sheet's row 458 is generic. Exempt only the exact product chosen by the family.
-EXEMPT = {(417, "salt"), (459, "sug"), (462, "pow"), (458, "crumb")}
+# Approval of a specific product never grants an exemption to the whole category.
+EXEMPT = {
+    "salt": (417, "Соль поваренная"),
+    "sug": (459, "Сахар"),
+    "pow": (462, "Сахарная пудра из сахара без добавок"),
+    "crumb": (458, "Рисовые хлебцы Dr.Korner с молочным шоколадом"),
+    "qe": (14, "Перепелиные яйца в скорлупе"),
+    "fl": (342, "Мука универсальная без глютена Garnec"),
+}
 BERRIES = {"bb":(62,False), "bbf":(62,True), "ras":(64,False), "rasf":(64,True)}
 LIMITED = {33,34,64}  # Flakes only. Raspberry is optional and excluded from automatic plans.
-PACK = {26,27,31,33,34,281,298,285,309,312,315,324,339,351,431,439,458}
+PACK = {26,27,31,33,34,281,298,285,309,312,315,324,351,431,439,458}
 
 
 class Command(BaseCommand):
@@ -37,10 +44,9 @@ class Command(BaseCommand):
             row = item["row"]
             key = item.pop("id")
             original = item.pop("source_name")
-            exempt = (row, key) in EXEMPT
-            if key == "crumb" and (not exempt or item["name"] != "Рисовые хлебцы Dr.Korner с молочным шоколадом"):
-                raise CommandError("Проверьте точное название хлебцев Dr.Korner")
-            allowed = (row in PACK and not exempt) if item["packaged"] else (row in WHOLE or exempt)
+            allowed = row in (PACK if item["packaged"] else WHOLE)
+            if key in EXEMPT:
+                allowed = not item["packaged"] and EXEMPT[key] == (row,item["name"])
             if row in {62,64} or key in BERRIES:
                 allowed = BERRIES.get(key) == (row, item["packaged"])
             if key in ids or not allowed:

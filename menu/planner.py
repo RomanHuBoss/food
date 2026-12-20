@@ -18,7 +18,7 @@ def labels(user):
     if not user.is_authenticated:
         return {}
     return {p["ingredient_id"]: p for p in Package.objects.filter(
-        user=user, expires__gte=localdate()).values(
+        user=user, ingredient__packaged=True, expires__gte=localdate()).values(
             "ingredient_id", "product", "maker", "lot", "expires", "checked", "quote", "mark", "nutrition")}
 
 
