@@ -881,7 +881,7 @@
       5,
       3
     ],
-    "packaged": true,
+    "packaged": false,
     "source_name": "Творог"
   },
   {
@@ -896,7 +896,7 @@
       4.3,
       3.38
     ],
-    "packaged": true,
+    "packaged": false,
     "source_name": "Творог зернёный"
   },
   {

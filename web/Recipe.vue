@@ -188,7 +188,6 @@ function toggle(i){checked.value=checked.value.includes(i)?checked.value.filter(
 <section v-if="r.missing.length" class="warning">
   <h3><ScanLine/> До готовки проверьте упаковки</h3>
   <p>Пока нет подтверждения производителя, блюдо недоступно для меню и печати. Добавьте фото и сведения о каждой упаковке.</p>
-  <a v-if="r.missing.includes('tvorog')" class="link" :href="'#/recipe/177'+(microwave?'/mw':'')">Яблоки со сметаной и вареньем без творога</a>
   <div class="facets"><button v-for="key in r.missing" @click="openPackage(key)">{{products[key].name}} <Plus/></button></div>
 </section>
 <div class="recipeBody">

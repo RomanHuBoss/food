@@ -13,7 +13,7 @@ const counts=computed(()=>Object.fromEntries(db.products.map(p=>[p.id,db.recipes
 <template>
 <template v-if="!favorites">
   <h1 class="pageTitle">Продукты</h1>
-  <p class="lead">Для разрешённых ягод без добавок, включая покупную заморозку, и для малинового варенья проверка упаковки не требуется. Полный список доступен в фильтре «Семейные исключения».</p>
+  <p class="lead">Молоко, творог, сметану, кефир и сливки семья выбирает без проверки упаковок. Все продукты с таким разрешением собраны в фильтре «Семейные исключения».</p>
   <a class="detailLink" href="#/info"><BookOpen/>Производители и проверка маркировки <ArrowRight/></a>
 </template>
 <div class="tools productTools"><label class="search"><Search/><input placeholder="Найти продукт" v-model="query" aria-label="Поиск продуктов"></label>

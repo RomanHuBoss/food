@@ -457,8 +457,7 @@ label.check{display:flex;gap:10px;align-items:flex-start;font-weight:590;cursor:
 .potTitle b>span{text-wrap:balance}
 .potVolume{white-space:nowrap}
 .potTitle b svg{color:var(--green);flex-shrink:0}
-.potTitle a,.warning a.link{font-size:14px;font-weight:700}
-.warning a.link{display:inline-block;margin-top:8px}
+.potTitle a{font-size:14px;font-weight:700}
 .potGuide p{margin-top:8px;font-size:15px;line-height:1.55}
 .recipeHead img.filledApple{object-position:center 14%}
 @media screen and (max-width:760px){.recipeHead img.filledApple{aspect-ratio:1.55}}
@@ -540,7 +539,7 @@ label.check{display:flex;gap:10px;align-items:flex-start;font-weight:590;cursor:
   .instructions{padding-left:5mm}
   .recipeBody h2{font-size:22pt}
   .printWeight{display:inline}
-  .potTitle a,.potTitle svg,.warning a.link{display:none}
+  .potTitle a,.potTitle svg{display:none}
   .potGuide{margin-top:3mm;border:0;border-radius:0;border-bottom:1px solid;padding:0 0 2mm}
   .potGuide,.potGuide p{font-size:9pt;line-height:1.35}
   .methodBar,.velvetLink,.appleMethod:not(:has(.microwaveHelp)),.blocked .appleMethod{display:none}
