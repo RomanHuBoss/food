@@ -1,8 +1,12 @@
 """Build a one-day proposal from the currently available recipes only."""
+import json
 from random import SystemRandom
+from django.conf import settings
 from django.db.models import Count, Avg, Prefetch
 from django.utils.timezone import localdate
 from .models import Recipe, Portion, Package
+
+BERRIES = json.loads((settings.BASE_DIR / "data" / "berries.json").read_text(encoding="utf-8"))
 
 PROFILES = [
     ("Ребёнок 1", 1400, 1500), ("Ребёнок 2", 1400, 1500),
@@ -35,6 +39,8 @@ def dishes(user):
             minutes=meal.minutes, active=meal.active, kind=meal.kind, pieces=meal.pieces, steps=meal.steps, missing=missing,
             ingredients={p.ingredient_id:p.grams for p in parts}, values=values,
             rating=round(meal.score or 0, 1), votes=meal.votes)
+        if str(meal.pk) in BERRIES and "bb" in result[meal.pk]["ingredients"]:
+            result[meal.pk]["berries"] = BERRIES[str(meal.pk)]
     return result, confirmed
 
 

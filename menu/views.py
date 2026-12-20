@@ -175,10 +175,6 @@ def package(request, code):
         return error("Заполните все поля этикетки.")
     if not all(x.get(k) == "yes" for k in ("egg","gluten","ingredients")):
         return error("Нужны все три подтверждения по этой упаковке.")
-    if code == "crumb":
-        name = re.sub(r"[\s.\-]+", "", fields["product"].casefold().replace("ö", "o"))
-        if "drkorner" not in name or "молочн" not in name or "шоколад" not in name:
-            return error("Исключение касается только Dr.Korner с молочным шоколадом. Впишите марку и вкус.")
     if not explicit_no_traces(fields["quote"]):
         return error("Нужна прямая надпись об отсутствии следов и яиц, и глютена. Предупреждения и пороговые значения не подходят.")
     fields["mark"] = fields["mark"].upper()
@@ -192,7 +188,7 @@ def package(request, code):
         return error("Укажите действующий срок годности.")
     nutrition = [x.get(k) for k in ("cal","protein","fat","carb")]
     fields["nutrition"] = None
-    if any(nutrition) or code == "crumb":
+    if any(nutrition):
         try:
             values = [float(v.replace(",", ".")) for v in nutrition]
             if not (0 < values[0] <= 900 and all(0 <= n <= 100 for n in values[1:])

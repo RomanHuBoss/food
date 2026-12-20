@@ -333,7 +333,7 @@
     "id": "bb",
     "row": 62,
     "category": "Ягоды",
-    "name": "Голубика",
+    "name": "Голубика свежая",
     "fdc": 171711,
     "values": [
       57,
@@ -343,6 +343,51 @@
     ],
     "packaged": false,
     "source_name": "Голубика"
+  },
+  {
+    "id": "bbf",
+    "row": 62,
+    "category": "Ягоды",
+    "name": "Голубика замороженная без сахара",
+    "fdc": 173950,
+    "values": [
+      51,
+      0.42,
+      0.64,
+      12.17
+    ],
+    "packaged": true,
+    "source_name": "Голубика"
+  },
+  {
+    "id": "ras",
+    "row": 64,
+    "category": "Ягоды",
+    "name": "Малина свежая",
+    "fdc": 167755,
+    "values": [
+      52,
+      1.2,
+      0.65,
+      11.94
+    ],
+    "packaged": false,
+    "source_name": "Малина"
+  },
+  {
+    "id": "rasf",
+    "row": 64,
+    "category": "Ягоды",
+    "name": "Малина замороженная без сахара",
+    "fdc": 168209,
+    "values": [
+      56,
+      1.15,
+      0.81,
+      12.55
+    ],
+    "packaged": true,
+    "source_name": "Малина"
   },
   {
     "id": "eg",
@@ -948,7 +993,7 @@
     "id": "crumb",
     "row": 458,
     "category": "Сладкие продукты",
-    "name": "Dr.Korner с молочным шоколадом",
+    "name": "Рисовые хлебцы Dr.Korner с молочным шоколадом",
     "fdc": 0,
     "values": [
       500,
@@ -956,7 +1001,7 @@
       24,
       65
     ],
-    "packaged": true,
+    "packaged": false,
     "source_name": "Печенье без глютена и яиц"
   },
   {

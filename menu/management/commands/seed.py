@@ -9,7 +9,10 @@ from menu.models import Ingredient, Recipe, Portion
 WHOLE = {19,20,21,22,24,35,36,37,44,45,50,51,52,53,60,62,74,79,82,85,
          90,99,108,111,114,115,117,118,127,128,129,132,134,153,158,161,
          204,209,246,414,419,472}
-EXEMPT = {417,459,462}  # Salt and sugar, including pure ground sugar, by family choice.
+# The sheet's row 458 is generic. Exempt only the exact product chosen by the family.
+EXEMPT = {(417, "salt"), (459, "sug"), (462, "pow"), (458, "crumb")}
+BERRIES = {"bb":(62,False), "bbf":(62,True), "ras":(64,False), "rasf":(64,True)}
+LIMITED = {33,34,64}  # Flakes only. Raspberry is optional and excluded from automatic plans.
 PACK = {26,27,31,33,34,281,298,285,309,312,315,324,339,351,431,439,458}
 
 
@@ -34,14 +37,21 @@ class Command(BaseCommand):
             row = item["row"]
             key = item.pop("id")
             original = item.pop("source_name")
-            if key in ids or row not in (PACK if item["packaged"] else WHOLE | EXEMPT):
+            exempt = (row, key) in EXEMPT
+            if key == "crumb" and (not exempt or item["name"] != "Рисовые хлебцы Dr.Korner с молочным шоколадом"):
+                raise CommandError("Проверьте точное название хлебцев Dr.Korner")
+            allowed = (row in PACK and not exempt) if item["packaged"] else (row in WHOLE or exempt)
+            if row in {62,64} or key in BERRIES:
+                allowed = BERRIES.get(key) == (row, item["packaged"])
+            if key in ids or not allowed:
                 raise CommandError("Проверьте допуск " + key)
             if sheet:
                 yes, no, caution = [c.value for c in sheet[row][3:6]]
-                if no or (not yes and not (row in {33,34} and caution)) or (caution and row not in {33,34}) or sheet.cell(row,3).value != item["category"] or sheet.cell(row,2).value != original:
+                if no or (not yes and not (row in LIMITED and caution)) or (caution and row not in LIMITED) or sheet.cell(row,3).value != item["category"] or sheet.cell(row,2).value != original:
                     raise CommandError(f"Требуется пересмотр строки {row}")
             ids.add(key)
             Ingredient.objects.update_or_create(id=key, defaults=item)
+        berries = json.loads((folder/"berries.json").read_text(encoding="utf-8"))
         lines = (folder/"meals.txt").read_text(encoding="utf-8").splitlines()
         for index, line in enumerate((l for l in lines if l and not l.startswith("#")), 1):
             category, name, times, weights, *steps = line.split("|")
@@ -57,8 +67,18 @@ class Command(BaseCommand):
                 match = re.fullmatch(r"([a-z]+)([1-9][0-9]*)", part)
                 if not match or match[1] not in ids:
                     raise CommandError(f"{name} — {part}")
+                if match[1] in {"ras","rasf"}:
+                    raise CommandError("Малину можно добавлять только по выбору в карточке блюда.")
                 parts.append(Portion(recipe=meal, ingredient_id=match[1], grams=int(match[2])))
+            if any(part.ingredient_id == "bb" for part in parts):
+                guide = berries.pop(str(index), {})
+                replacements = guide.get("overrides", {})
+                if (not guide.get("finish") or guide.get("raspberry", 0) <= 0 or
+                        not replacements or any(not 1 <= int(i) <= len(steps) for i in replacements)):
+                    raise CommandError("Проверьте варианты с ягодами для " + name)
             Portion.objects.bulk_create(parts)
+        if berries:
+            raise CommandError("Есть подсказки для рецептов без голубики.")
         if Recipe.objects.count() != index or Ingredient.objects.count() != len(ids):
             raise CommandError("Обнаружены старые данные. Проверьте связи перед удалением.")
         self.stdout.write(f"{index} блюд, {len(ids)} продуктов")

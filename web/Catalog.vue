@@ -3,6 +3,7 @@ import {computed,ref,watch} from 'vue'
 import {ArrowRight,ChevronLeft,ChevronRight,Clock3,Flame,UsersRound,Heart,SlidersHorizontal,Search,LayoutGrid,Soup,CookingPot,Salad,CakeSlice,Coffee,Utensils,Carrot,Cherry,X,Star,ScanLine,ArrowDown,BookHeart,Croissant} from '@lucide/vue'
 import {db,ui,recipes,products,filters as f,photo,units,fav,clear,go,auth,pageSize,matches,norm} from './store'
 import Products from './Products.vue'
+import {berryVariant} from './berries'
 const groups=[['Все',LayoutGrid],['Завтраки',Coffee],['Супы',Soup],['Горячее',CookingPot],['Каши',Utensils],['Гарниры',Carrot],['Салаты',Salad],['Закуски',Cherry],['Десерты',CakeSlice],['Выпечка',Croissant]]
 const kinds=['Все виды','Сочники','Тарты','Торты','Печенье','Оладьи','Блины','Пончики','Со сливками','Булочки и кексы']
 const desserts=['Все виды','Кремы','С Dr.Korner']
@@ -16,7 +17,12 @@ const hero=computed(()=>slides[slide.value])
 const dish=computed(()=>recipes.value[hero.value[0]])
 const favorites=ui.page==='favorites'
 const sorted=computed(()=>{
-  const list=db.recipes.filter(r=>{
+  const search=norm(f.search)
+  const frozen=search.includes('заморож')
+  const blue=f.items.includes('bbf')||(frozen&&!search.includes('малин'))?'bbf':'bb'
+  const rasp=f.items.includes('rasf')||(frozen&&search.includes('малин'))?'rasf':
+    f.items.includes('ras')||search.includes('малин')?'ras':''
+  const list=db.recipes.map(r=>favorites?r:berryVariant(r,blue,rasp)).filter(r=>{
     if(favorites)return db.favorites.includes(r.id)
     if(f.category!=='Все'&&r.category!==f.category||f.quick&&r.minutes>30||f.ready&&r.missing.length)return false
     const keys=Object.keys(r.ingredients)
@@ -80,13 +86,15 @@ function change(i){slide.value=(slide.value+i+slides.length)%slides.length}
 <Products v-if="favorites&&ui.sections==='products'" favorites/>
 <div v-else-if="sorted.length" class="cards">
   <article class="card" v-for="r in sorted.slice(0,favorites?Infinity:pageSize)" :key="r.id">
-    <a :href="'#/recipe/'+r.id">
+    <a :href="'#/recipe/'+r.id+(r.blue?'/'+r.blue+(r.rasp?'/'+r.rasp:''):'')">
       <div class="pic"><img :src="photo(r.id)" :alt="r.name" :loading="r.id<5?'eager':'lazy'">
         <span v-if="r.missing.length" class="checkTag"><ScanLine/>Проверить упаковки</span>
       </div>
       <div class="cardText">
         <div class="smallType">{{r.kind||r.category}}<span v-if="r.votes" class="score"><Star/>{{r.rating.toFixed(1)}} · {{r.votes}}</span></div>
         <h3>{{r.name}}</h3>
+        <small v-if="r.rasp" class="berryCaution">С малиной · с осторожностью</small>
+        <small v-else-if="r.blue==='bbf'">С замороженной голубикой</small>
         <div class="meta"><span><Clock3/>{{r.minutes}} мин</span><span><Flame/>{{Math.round(r.values[0]/4)}} ккал</span></div>
       </div>
     </a>

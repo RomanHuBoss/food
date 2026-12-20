@@ -425,6 +425,26 @@ label.check{display:flex;gap:10px;align-items:flex-start;font-weight:590;cursor:
   .dayTop .outline{width:45px;font-size:0;gap:0}
   h2{font-size:31px}
 }
+.berryBox{background:#edf2eb;border:1px solid #dfe7db;border-radius:20px;margin-top:24px;padding:22px 26px}
+.berryChoices{display:grid;grid-template-columns:1.35fr 1fr 1fr;align-items:center;gap:22px}
+.berryChoices label{font-size:14px;font-weight:700;min-width:0}
+.berryChoices select{background:#fffefa;margin-top:6px;padding:10px;font-weight:550;font-size:15px}
+.berryChoices h3{margin-bottom:5px}
+.berryDetails{padding-top:16px;margin-top:16px;border-top:1px solid #ccd8c9;display:grid;gap:12px}
+.berryHeat{display:flex;align-items:flex-start;gap:12px}
+.berryHeat p,.berryHeat small{margin-top:5px;display:block}
+.berryCaution{color:#874911}
+.cardText .berryCaution,.cardText small{display:block;font-size:13px;font-weight:680;line-height:1.4;margin:0 0 10px}
+@media(max-width:1020px){
+  .berryChoices{grid-template-columns:1fr 1fr;gap:14px}
+  .berryChoices>div{grid-column:1/-1}
+}
+@media(max-width:680px){
+  .berryBox{padding:16px;margin-top:15px;font-size:14px}
+  .berryChoices{grid-template-columns:1fr}
+  .berryChoices h3{font-size:27px}
+  .berryChoices select{font-size:16px;padding:10px 6px}
+}
 .portionControls{margin:18px 0 15px;display:grid;gap:11px}
 .portionControls .link{justify-self:start}
 .portionControls .link svg,.reviews .link svg{width:16px}
@@ -479,6 +499,12 @@ label.check{display:flex;gap:10px;align-items:flex-start;font-weight:590;cursor:
   .instructions{padding-left:5mm}
   .recipeBody h2{font-size:22pt}
   .printWeight{display:inline}
+  .berryChoices,.berryHeat svg,.berryBox:not(:has(.berryDetails)),.blocked .berryBox,.safety p:has(>a){display:none}
+  .berryBox,.berryDetails{border:0;border-radius:0;padding:0;margin:0}
+  .berryDetails{margin-top:3mm;font-size:9pt;line-height:1.35;gap:1mm}
+  .berryDetails small{font-size:8pt}
+  .berryBox:has(.berryDetails)~.recipeBody{margin:4mm 0}
+  .berryBox:has(.berryDetails)~.recipeBody .instructions li{font-size:10pt;line-height:1.35;margin-bottom:2mm}
   .ingredients{margin:4mm 0}
   .yield,.scaledHint{font-size:9pt}
   .ingredients li{font-size:10pt;margin:2mm 0;gap:5px}

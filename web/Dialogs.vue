@@ -41,7 +41,7 @@ function storePackage(form){
   <div class="between"><strong>Ингредиенты</strong><div class="seg small"><button v-for="[key,l] in [['all','И'],['some','ИЛИ']]" type="button" @click="draft.mode=key" :class="{chosen:draft.mode===key}">{{l}}</button></div></div>
   <small>{{draft.mode==='all'?'Все выбранные продукты в одном блюде':'Достаточно одного выбранного продукта'}}</small>
   <label class="search"><Search/><input placeholder="Найти ингредиент" v-model="search"></label>
-  <div class="pick"><label v-for="p in choices" :key="p.id" class="check"><input type="checkbox" v-model="draft.items" :value="p.id">{{p.name}}</label><small v-if="!choices.length">Ничего не найдено</small></div>
+  <div class="pick"><label v-for="p in choices" :key="p.id" class="check"><input type="checkbox" v-model="draft.items" :value="p.id">{{p.name}}{{p.id.startsWith('ras')?' · с осторожностью':''}}</label><small v-if="!choices.length">Ничего не найдено</small></div>
   <label class="check"><input type="checkbox" v-model="draft.quick">До 30 минут</label>
   <label class="check"><input type="checkbox" v-model="draft.ready">Только доступные для меню</label>
   <label>Сортировка<select v-model="draft.sort"><option value="default">По умолчанию</option><option value="time">Сначала быстрые</option><option value="kcal">Меньше калорий</option><option value="rating">Выше рейтинг</option></select></label>
@@ -79,10 +79,9 @@ function storePackage(form){
     <div class="row"><label>Партия<input name="lot" maxlength="80" required></label><label>Годен до<input name="expires" type="date" required></label></div>
     <label>Номер знака «Перечёркнутый колос»<input name="mark" placeholder="RU-000-000" maxlength="40" required></label>
     <label>Дословный текст производителя о следах<textarea name="quote" rows="3" maxlength="900" required></textarea></label>
-    <p v-if="ui.packageId==='crumb'" class="err">Семейное исключение для молочного шоколада касается только этого Dr.Korner. Сверьте вариант, все предупреждения и остальные ограничения. Обязательны марка, вкус и КБЖУ с упаковки.</p>
     <strong>На 100 г по этикетке</strong>
-    <small v-if="ui.packageId!=='crumb'">Можно оставить все четыре поля пустыми для справочного расчёта.</small>
-    <div class="macroFields"><label v-for="[key,title] in [['cal','Ккал'],['protein','Белки'],['fat','Жиры'],['carb','Углеводы']]">{{title}}<input :name="key" type="number" step="any" min="0" :required="ui.packageId==='crumb'"></label></div>
+    <small>Можно оставить все четыре поля пустыми для справочного расчёта.</small>
+    <div class="macroFields"><label v-for="[key,title] in [['cal','Ккал'],['protein','Белки'],['fat','Жиры'],['carb','Углеводы']]">{{title}}<input :name="key" type="number" step="any" min="0"></label></div>
     <label>Фото маркировки до 6 МБ<input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required></label>
     <label class="check"><input type="checkbox" name="egg" value="yes" required>Производитель исключает даже следы куриных яиц, белка, желтка и производных.</label>
     <label class="check"><input type="checkbox" name="gluten" value="yes" required>Производитель прямо исключает следы глютена. Код знака сверен с реестром.</label>

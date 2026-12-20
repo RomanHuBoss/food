@@ -113,12 +113,12 @@ class CookbookTests(TestCase):
             data.update(overrides)
             return self.client.post("/api/package/"+key,data).status_code
         self.assertEqual(upload("salt"),404)
-        self.assertEqual(upload("crumb"),400)
-        spec=dict(cal="480",protein="7",fat="21",carb="63")
-        self.assertEqual(upload("crumb",**spec),400)
-        self.assertEqual(upload("crumb",product="Dr.Korner с молочным шоколадом",**spec),200)
-        self.assertNotIn("crumb", dishes(self.a)[0][146]["missing"])
-        self.assertAlmostEqual(dishes(self.b)[0][146]["values"][0]-dishes(self.a)[0][146]["values"][0],13.4)
+        self.assertEqual(upload("crumb"),404)
+        self.assertEqual(upload("cream",cal="321"),400)
+        self.assertEqual(upload("cream",cal="330",protein="3",fat="35",carb="3"),200)
+        self.assertAlmostEqual(dishes(self.b)[0][146]["values"][0]-dishes(self.a)[0][146]["values"][0],20)
+        self.assertFalse(dishes(self.a)[0][148]["missing"])
+        self.assertEqual(dishes(self.b)[0][148]["missing"],["cream"])
         self.assertEqual(upload("rice",egg="no"),400)
         self.assertEqual(upload("rice",quote="Без глютена"),400)
         self.assertEqual(upload("rice",mark="без глютена"),400)
@@ -184,9 +184,31 @@ class CookbookTests(TestCase):
             self.assertEqual(d["pieces"] % 4,0)
             if "ap" in d["ingredients"]:
                 self.assertRegex(" ".join(d["steps"]), r"(?i)запе|пекит")
-            if "crumb" in d["ingredients"]:
-                self.assertIn("crumb", d["missing"])
-        self.assertFalse(Ingredient.objects.filter(id__in=["salt","sug","pow"],packaged=True).exists())
+        self.assertFalse(Ingredient.objects.filter(id__in=["salt","sug","pow","crumb"],packaged=True).exists())
+
+    def test_dr_korner_family_exception(self):
+        catalog,_=dishes(AnonymousUser())
+        self.assertEqual(Ingredient.objects.get(pk="crumb").name,
+                         "Рисовые хлебцы Dr.Korner с молочным шоколадом")
+        self.assertEqual({i:set(r["missing"]) for i,r in catalog.items() if "crumb" in r["ingredients"]},
+                         {146:{"cream","curd"}, 147:{"but","curd","cream","coc"}, 148:{"cream"}})
+
+    def test_berry_options(self):
+        for key in ["bb","ras"]:
+            self.assertFalse(Ingredient.objects.get(pk=key).packaged)
+            self.assertTrue(Ingredient.objects.get(pk=key+"f").packaged)
+        catalog,_=dishes(AnonymousUser())
+        guided = [d for d in catalog.values() if "berries" in d]
+        self.assertEqual(len(guided),32)
+        for d in catalog.values():
+            self.assertEqual("bb" in d["ingredients"], "berries" in d)
+            self.assertFalse({"ras","rasf","bbf"} & d["ingredients"].keys())
+        for d in guided:
+            self.assertTrue(d["berries"]["finish"])
+            self.assertGreater(d["berries"]["raspberry"],0)
+            for i,text in d["berries"]["overrides"].items():
+                self.assertIn(int(i),range(1,len(d["steps"])+1))
+                self.assertNotIn("свежие ягоды",text)
 
     def test_moderation(self):
         def read_reviews():
