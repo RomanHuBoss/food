@@ -45,6 +45,8 @@ class CookbookTests(TestCase):
             self.assertGreater(calories, 0)
         self.assertAlmostEqual(meals[6]["values"][0], 850*.26+360*.86+100*.61+12*.23)
         self.assertEqual(meals[109]["missing"],["rice"])
+        # 14.344 + 21.255 + 1.056 g from oats, milk and blueberries. Round once per batch.
+        self.assertEqual(meals[112]["values"][2],36.66)
 
     def test_registration_login_challenge(self):
         data = dict(type="register", name="MyTestUser", password="safe-random-plants-8545")

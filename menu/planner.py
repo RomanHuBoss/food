@@ -1,5 +1,6 @@
 """Build a one-day proposal from the currently available recipes only."""
 import json
+from math import fsum
 from random import SystemRandom
 from django.conf import settings
 from django.db.models import Count, Avg, Prefetch
@@ -34,7 +35,8 @@ def dishes(user):
     result = {}
     for meal in recipes:
         parts = list(meal.portion_set.all())
-        values = [round(sum(nutrient(p, j) for p in parts) / 100, 2) for j in range(4)]
+        # Use the same accurate summation on all supported Python versions before rounding.
+        values = [round(fsum(nutrient(p, j) for p in parts) / 100, 2) for j in range(4)]
         missing = [p.ingredient_id for p in parts if p.ingredient.packaged and p.ingredient_id not in confirmed]
         result[meal.pk] = dict(id=meal.pk, name=meal.name, category=meal.category,
             minutes=meal.minutes, active=meal.active, kind=meal.kind, pieces=meal.pieces, steps=meal.steps, missing=missing,
