@@ -1,0 +1,223 @@
+from datetime import timedelta
+from io import BytesIO, StringIO
+from pathlib import Path
+from PIL import Image
+from captcha.models import CaptchaStore
+from django.conf import settings
+from django.contrib.auth.models import AnonymousUser, User
+from django.core.cache import cache
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.management import call_command
+from django.test import TestCase, Client
+from django.utils.timezone import localdate
+from .labels import explicit_no_traces
+from .models import Ingredient, Recipe, Package, Rating
+from .planner import PROFILES, dishes, propose
+
+
+class CookbookTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        call_command("seed", stdout=StringIO())
+        cls.a = User.objects.create_user(username="tester-one")
+        cls.b = User.objects.create_user(username="tester-two")
+
+    def setUp(self):
+        cache.clear()
+
+    def post(self, url="action", **data):
+        return self.client.post("/api/"+url, data, content_type="application/json")
+
+    def test_seed_calories_images(self):
+        call_command("seed", stdout=StringIO())
+        meals, _ = dishes(AnonymousUser())
+        self.assertEqual(len(meals), 152)
+        self.assertEqual(sum(not m["missing"] for m in meals.values()), 110)
+        self.assertEqual(len({m["name"] for m in meals.values()}), len(meals))
+        foods = {p.id:p for p in Ingredient.objects.all()}
+        for entry in meals.values():
+            self.assertTrue((Path(settings.BASE_DIR)/"public"/"dishes"/f'{entry["id"]}.webp').is_file())
+            self.assertGreaterEqual(len(entry["steps"]),3)
+            self.assertLessEqual(entry["active"], 20)
+            calories = sum(foods[k].values[0]*g/100 for k,g in entry["ingredients"].items())
+            self.assertAlmostEqual(entry["values"][0],calories,places=2)
+            self.assertGreater(calories, 0)
+        self.assertAlmostEqual(meals[6]["values"][0], 850*.26+360*.86+100*.61+12*.23)
+        self.assertEqual(set(meals[109]["missing"]),{"rice","milk"})
+
+    def test_registration_login_challenge(self):
+        data = dict(type="register", name="MyTestUser", password="safe-random-plants-8545")
+        self.assertEqual(self.post(**data).status_code,400)
+        key = self.client.get("/api/challenge").json()["key"]
+        self.assertEqual(self.client.get("/api/image/"+key+"/").status_code,200)
+        self.assertEqual(self.post(**data,key=key,answer="wrong").status_code,400)
+        self.assertFalse(CaptchaStore.objects.filter(hashkey=key).exists())
+        key = self.client.get("/api/challenge").json()["key"]
+        answer = CaptchaStore.objects.get(hashkey=key).response
+        self.assertEqual(self.post(**data,key=key,answer=answer).status_code, 200)
+        self.assertEqual(self.client.get("/api/catalog").json()["user"],"mytestuser")
+        self.assertEqual(self.post(type="logout").status_code,200)
+        self.assertEqual(self.post(**data,key=key,answer=answer).status_code,400)
+        data["type"]="login"
+        self.assertEqual(self.post(**data).status_code,200)
+        self.assertEqual(self.post(type="login",name=data["name"],password="wrong").status_code,401)
+
+    def test_no_anonymous_writes(self):
+        for command in ["favorite","pantry","rate"]:
+            self.assertEqual(self.post(type=command,id=1,stars=3,save=True).status_code,401)
+        self.assertEqual(self.post("menu",profile=0,low=1400,high=1500,save=True).status_code,401)
+        self.assertEqual(self.client.get("/api/package/milk").status_code,401)
+
+    def test_csrf(self):
+        client = Client(enforce_csrf_checks=True)
+        client.force_login(self.a)
+        self.assertEqual(client.post("/api/action", dict(type="favorite",id=3),content_type="application/json").status_code,403)
+        client.get("/api/catalog")
+        self.assertEqual(client.post("/api/action",dict(type="favorite",id=3,save=True),
+                                    content_type="application/json",HTTP_X_CSRFTOKEN=client.cookies["csrftoken"].value).status_code,200)
+
+    def test_privacy_and_single_vote(self):
+        self.client.force_login(self.a)
+        self.post(type="favorite",id=1,save=True)
+        self.post(type="pantry",id="tu",save=True)
+        self.post(type="rate",id=1,stars=3)
+        self.post(type="rate",id=1,stars=5)
+        self.assertEqual(self.post(type="rate",id=1,stars=6).status_code,400)
+        self.assertEqual(Rating.objects.count(),1)
+        self.assertEqual(self.client.get("/api/catalog").json()["favorites"],[1])
+        self.client.force_login(self.b)
+        self.post(type="rate",id=1,stars=4)
+        data=self.client.get("/api/catalog").json()
+        self.assertEqual(data["favorites"],[])
+        self.assertEqual(data["pantry"],[])
+        self.assertEqual(data["ratings"],{"1":4})
+        self.assertEqual(dishes(self.b)[0][1]["rating"],4.5)
+
+    def test_screening(self):
+        for text in ["Без глютена", "Яиц нет, глютена до 20 ppm", "Может содержать следы яиц и глютена",
+                     "Следов глютена нет, содержит яйца", "Следов яиц и глютена нет. Содержит пшеницу",
+                     "Не содержит глютен и яйца", "Следов яиц нет", "Глютен не обнаружен"]:
+            self.assertFalse(explicit_no_traces(text))
+        for text in ["Следов куриных яиц и глютена нет.", "Не содержит следов глютена и яиц",
+                     "Следы яиц и глютена отсутствуют.", "Следов яиц нет. Следов глютена нет."]:
+            self.assertTrue(explicit_no_traces(text))
+
+    def test_per_package_gates(self):
+        self.client.force_login(self.a)
+        def upload(key,**overrides):
+            out=BytesIO()
+            Image.new("RGB",(300,300),"white").save(out,"JPEG")
+            data=dict(photo=SimpleUploadedFile("test.jpg",out.getvalue(),"image/jpeg"), product="Тест",
+                lot="example",maker="Проверка",quote="Следов яиц и глютена нет.",mark="XX-999-999",
+                egg="yes",gluten="yes",ingredients="yes",expires=str(localdate()+timedelta(days=2)))
+            data.update(overrides)
+            return self.client.post("/api/package/"+key,data).status_code
+        self.assertEqual(upload("salt"),404)
+        self.assertEqual(upload("crumb"),400)
+        spec=dict(cal="480",protein="7",fat="21",carb="63")
+        self.assertEqual(upload("crumb",**spec),400)
+        self.assertEqual(upload("crumb",product="Dr.Korner с молочным шоколадом",**spec),200)
+        self.assertNotIn("crumb", dishes(self.a)[0][146]["missing"])
+        self.assertAlmostEqual(dishes(self.b)[0][146]["values"][0]-dishes(self.a)[0][146]["values"][0],13.4)
+        self.assertEqual(upload("rice",egg="no"),400)
+        self.assertEqual(upload("rice",quote="Без глютена"),400)
+        self.assertEqual(upload("rice",mark="без глютена"),400)
+        self.assertEqual(upload("rice",photo="none"),400)
+        self.assertEqual(upload("rice",expires=str(localdate()-timedelta(days=1))),400)
+        self.assertEqual(upload("rice"),200)
+        self.assertEqual(dishes(self.a)[0][109]["missing"],["milk"])
+        self.assertEqual(upload("milk"),200)
+        self.assertEqual(dishes(self.a)[0][109]["missing"],[])
+        self.assertEqual(self.client.get("/api/package/rice").status_code,200)
+        self.assertEqual(self.post("menu",profile=0,low=1400,high=1500,fixed=[109,6,1,3,4,65],save=True).status_code,200)
+        self.client.force_login(self.b)
+        self.assertEqual(self.client.get("/api/package/rice").status_code,404)
+        self.assertEqual(len(dishes(self.b)[0][109]["missing"]),2)
+        self.client.force_login(self.a)
+        Package.objects.filter(ingredient_id="milk").update(expires=localdate()-timedelta(days=1))
+        self.assertEqual(self.client.get("/api/catalog").json()["plans"],{})
+        self.assertEqual(self.client.delete("/api/package/rice").status_code,200)
+        self.assertEqual(len(dishes(self.a)[0][109]["missing"]),2)
+
+    def test_planner(self):
+        catalog,_=dishes(AnonymousUser())
+        for i,(_,lo,hi) in enumerate(PROFILES):
+            for quick in [False,True]:
+                for salad in [False,True]:
+                    for _ in range(10):
+                        p=propose(catalog,i,lo,hi,salad,quick)
+                        self.assertTrue(lo<=p["total"]<=hi)
+                        self.assertEqual(p["total"],sum(v["kcal"] for v in p["items"]))
+                        self.assertEqual(len({v["id"] for v in p["items"]}),6+salad)
+                        if salad and i<2:
+                            self.assertEqual(p["items"][-1]["size"],.25)
+                        for v in p["items"]:
+                            dish=catalog[v["id"]]
+                            self.assertFalse(dish["missing"])
+                            if quick:
+                                self.assertLessEqual(dish["minutes"],30)
+        for fixed in [[109,6,1,3,4,65],[100,6,1,3,1,65],[100,6,1,3,4,109],[]]:
+            self.assertEqual(self.post("menu",profile=0,low=1400,high=1500,fixed=fixed).status_code,400)
+        self.assertEqual(self.post("menu",profile=0,low=1500,high=1100).status_code,400)
+        self.assertEqual(self.post("menu",profile=0,low=9990,high=9999).status_code,400)
+
+    def test_menu_persistence(self):
+        self.client.force_login(self.a)
+        saved=self.post("menu",profile=3,low=2000,high=2150,save=True).json()
+        self.assertEqual(self.client.get("/api/catalog").json()["plans"]["3"],saved)
+        self.client.force_login(self.b)
+        self.assertEqual(self.client.get("/api/catalog").json()["plans"],{})
+
+    def test_salt_creams_and_baking(self):
+        catalog,_=dishes(AnonymousUser())
+        self.assertEqual(catalog[21]["ingredients"]["salt"],4)
+        self.assertFalse(catalog[21]["missing"])
+        self.assertEqual(len([v for v in catalog.values() if v["category"]=="Выпечка"]),28)
+        self.assertEqual(len([v for v in catalog.values() if v["kind"]=="Кремы"]),4)
+        self.assertFalse(catalog[149]["missing"])
+        self.assertEqual(set(catalog[149]["ingredients"]), {"pu","ap","sug","mi","w"})
+        for d in catalog.values():
+            if d["category"] in ["Горячее","Супы","Закуски","Гарниры","Салаты","Каши"]:
+                self.assertIn("salt", d["ingredients"])
+                self.assertRegex(" ".join(d["steps"]), r"(?i)сол[иьяею]")
+            self.assertFalse(set(d["missing"]) & {"salt","sug","pow"})
+            self.assertEqual(d["pieces"] % 4,0)
+            if "ap" in d["ingredients"]:
+                self.assertRegex(" ".join(d["steps"]), r"(?i)запе|пекит")
+            if "crumb" in d["ingredients"]:
+                self.assertIn("crumb", d["missing"])
+        self.assertFalse(Ingredient.objects.filter(id__in=["salt","sug","pow"],packaged=True).exists())
+
+    def test_moderation(self):
+        def read_reviews():
+            return self.client.get("/api/reviews/1").json()["items"]
+        self.assertEqual(self.post("reviews/1",body="Тест").status_code,401)
+        self.client.force_login(self.a)
+        self.assertEqual(self.post("reviews/1",body=" ").status_code,400)
+        self.assertEqual(self.post("reviews/1",body="x"*1801).status_code,400)
+        self.assertEqual(self.post("reviews/1",body="Хорошо",state="approved").status_code,201)
+        first=read_reviews()[0]
+        self.assertEqual(first["state"],"pending")
+        self.assertEqual(self.post("reviews/1",body="Повтор").status_code,409)
+        self.assertEqual(self.post("moderation",id=first["id"],state="approved").status_code,403)
+        self.client.force_login(self.b)
+        self.assertEqual(read_reviews(),[])
+        self.assertEqual(self.client.get("/api/moderation").status_code,403)
+        call_command("set_moderator",self.b.username,stdout=StringIO())
+        self.assertTrue(self.client.get("/api/catalog").json()["moderator"])
+        self.assertEqual(self.client.get("/api/moderation").json()["items"][0]["body"],"Хорошо")
+        self.assertEqual(self.post("moderation",id=first["id"],state="approved").status_code,200)
+        self.assertEqual(self.post("moderation",id=first["id"],state="approved").status_code,409)
+        self.client.logout()
+        self.assertEqual(read_reviews()[0]["body"],"Хорошо")
+        self.client.force_login(self.b)
+        self.assertEqual(self.post("moderation",id=first["id"],state="rejected").status_code,200)
+        self.assertEqual(read_reviews(),[])
+        self.client.force_login(self.a)
+        self.assertEqual(read_reviews()[0]["state"],"rejected")
+        self.assertEqual(self.post("reviews/1",body="Второй").status_code,201)
+        self.client.force_login(self.b)
+        pending=self.client.get("/api/moderation").json()["items"]
+        self.assertEqual(self.post("moderation",id=pending[0]["id"],state="rejected").status_code,200)
+        self.client.logout()
+        self.assertEqual(read_reviews(),[])

@@ -1,0 +1,977 @@
+[
+  {
+    "id": "w",
+    "row": 472,
+    "category": "Напитки",
+    "name": "Вода питьевая",
+    "fdc": 173647,
+    "values": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "packaged": false,
+    "source_name": "Вода питьевая негазированная"
+  },
+  {
+    "id": "ch",
+    "row": 19,
+    "category": "Мясо и птица",
+    "name": "Куриная грудка",
+    "fdc": 171077,
+    "values": [
+      120,
+      22.5,
+      2.62,
+      0
+    ],
+    "packaged": false,
+    "source_name": "Куриное мясо"
+  },
+  {
+    "id": "ct",
+    "row": 19,
+    "category": "Мясо и птица",
+    "name": "Филе куриного бедра",
+    "fdc": 173627,
+    "values": [
+      121,
+      19.66,
+      4.12,
+      0
+    ],
+    "packaged": false,
+    "source_name": "Куриное мясо"
+  },
+  {
+    "id": "leg",
+    "row": 19,
+    "category": "Мясо и птица",
+    "name": "Куриные голени (мякоть)",
+    "fdc": 173619,
+    "values": [
+      120,
+      19.16,
+      4.22,
+      0
+    ],
+    "packaged": false,
+    "source_name": "Куриное мясо"
+  },
+  {
+    "id": "bf",
+    "row": 20,
+    "category": "Мясо и птица",
+    "name": "Говяжья вырезка",
+    "fdc": 171767,
+    "values": [
+      139,
+      21.94,
+      5.74,
+      0
+    ],
+    "packaged": false,
+    "source_name": "Говядина"
+  },
+  {
+    "id": "bm",
+    "row": 20,
+    "category": "Мясо и птица",
+    "name": "Говядина, 10% жира",
+    "fdc": 174030,
+    "values": [
+      176,
+      20,
+      10,
+      0
+    ],
+    "packaged": false,
+    "source_name": "Говядина"
+  },
+  {
+    "id": "tu",
+    "row": 21,
+    "category": "Мясо и птица",
+    "name": "Филе индейки",
+    "fdc": 171098,
+    "values": [
+      114,
+      23.66,
+      1.48,
+      0.14
+    ],
+    "packaged": false,
+    "source_name": "Индейка"
+  },
+  {
+    "id": "ra",
+    "row": 22,
+    "category": "Мясо и птица",
+    "name": "Филе кролика",
+    "fdc": 172521,
+    "values": [
+      136,
+      20.05,
+      5.55,
+      0
+    ],
+    "packaged": false,
+    "source_name": "Крольчатина"
+  },
+  {
+    "id": "sa",
+    "row": 24,
+    "category": "Рыба и икра",
+    "name": "Лосось",
+    "fdc": 175167,
+    "values": [
+      208,
+      20.42,
+      13.42,
+      0
+    ],
+    "packaged": false,
+    "source_name": "Красная рыба"
+  },
+  {
+    "id": "co",
+    "row": 246,
+    "category": "Рыба и икра",
+    "name": "Треска",
+    "fdc": 171955,
+    "values": [
+      82,
+      17.81,
+      0.67,
+      0
+    ],
+    "packaged": false,
+    "source_name": "Треска"
+  },
+  {
+    "id": "lm",
+    "row": 209,
+    "category": "Мясо и птица",
+    "name": "Корейка ягнёнка",
+    "fdc": 172586,
+    "values": [
+      203,
+      19.32,
+      13.38,
+      0
+    ],
+    "packaged": false,
+    "source_name": "Ягнятина"
+  },
+  {
+    "id": "ve",
+    "row": 204,
+    "category": "Мясо и птица",
+    "name": "Телятина",
+    "fdc": 173826,
+    "values": [
+      114,
+      21.85,
+      2.9,
+      0
+    ],
+    "packaged": false,
+    "source_name": "Телятина"
+  },
+  {
+    "id": "br",
+    "row": 35,
+    "category": "Овощи",
+    "name": "Брокколи",
+    "fdc": 170379,
+    "values": [
+      34,
+      2.82,
+      0.37,
+      6.64
+    ],
+    "packaged": false,
+    "source_name": "Брокколи"
+  },
+  {
+    "id": "cf",
+    "row": 36,
+    "category": "Овощи",
+    "name": "Цветная капуста",
+    "fdc": 169986,
+    "values": [
+      25,
+      1.92,
+      0.28,
+      4.97
+    ],
+    "packaged": false,
+    "source_name": "Капуста цветная"
+  },
+  {
+    "id": "pc",
+    "row": 37,
+    "category": "Овощи",
+    "name": "Пекинская капуста",
+    "fdc": 169979,
+    "values": [
+      16,
+      1.2,
+      0.2,
+      3.23
+    ],
+    "packaged": false,
+    "source_name": "Капуста пекинская"
+  },
+  {
+    "id": "cu",
+    "row": 44,
+    "category": "Овощи",
+    "name": "Огурец свежий",
+    "fdc": 168409,
+    "values": [
+      15,
+      0.65,
+      0.11,
+      3.63
+    ],
+    "packaged": false,
+    "source_name": "Огурцы свежие"
+  },
+  {
+    "id": "be",
+    "row": 45,
+    "category": "Овощи",
+    "name": "Свёкла для варки",
+    "fdc": 169145,
+    "values": [
+      43,
+      1.61,
+      0.17,
+      9.56
+    ],
+    "packaged": false,
+    "source_name": "Свёкла варёная"
+  },
+  {
+    "id": "on",
+    "row": 50,
+    "category": "Зелень и салаты",
+    "name": "Зелёный лук",
+    "fdc": 170005,
+    "values": [
+      32,
+      1.83,
+      0.19,
+      7.34
+    ],
+    "packaged": false,
+    "source_name": "Лук зелёный"
+  },
+  {
+    "id": "lt",
+    "row": 51,
+    "category": "Зелень и салаты",
+    "name": "Листовой салат",
+    "fdc": 169249,
+    "values": [
+      15,
+      1.36,
+      0.15,
+      2.87
+    ],
+    "packaged": false,
+    "source_name": "Салат листовой"
+  },
+  {
+    "id": "pe",
+    "row": 52,
+    "category": "Бобовые",
+    "name": "Горошек из свежих стручков",
+    "fdc": 170419,
+    "values": [
+      81,
+      5.42,
+      0.4,
+      14.45
+    ],
+    "packaged": false,
+    "source_name": "Горох неконсервированный"
+  },
+  {
+    "id": "bn",
+    "row": 53,
+    "category": "Бобовые",
+    "name": "Стручковая фасоль",
+    "fdc": 169961,
+    "values": [
+      31,
+      1.83,
+      0.22,
+      6.97
+    ],
+    "packaged": false,
+    "source_name": "Фасоль стручковая"
+  },
+  {
+    "id": "ap",
+    "row": 60,
+    "category": "Фрукты",
+    "name": "Зелёное яблоко для запекания",
+    "fdc": 168203,
+    "values": [
+      58,
+      0.44,
+      0.19,
+      13.61
+    ],
+    "packaged": false,
+    "source_name": "Яблоки зелёные, печёные"
+  },
+  {
+    "id": "bb",
+    "row": 62,
+    "category": "Ягоды",
+    "name": "Голубика",
+    "fdc": 171711,
+    "values": [
+      57,
+      0.74,
+      0.33,
+      14.49
+    ],
+    "packaged": false,
+    "source_name": "Голубика"
+  },
+  {
+    "id": "eg",
+    "row": 74,
+    "category": "Овощи",
+    "name": "Баклажан",
+    "fdc": 169228,
+    "values": [
+      25,
+      0.98,
+      0.18,
+      5.88
+    ],
+    "packaged": false,
+    "source_name": "Баклажан"
+  },
+  {
+    "id": "ca",
+    "row": 79,
+    "category": "Овощи",
+    "name": "Белокочанная капуста",
+    "fdc": 169975,
+    "values": [
+      25,
+      1.28,
+      0.1,
+      5.8
+    ],
+    "packaged": false,
+    "source_name": "Капуста белокочанная"
+  },
+  {
+    "id": "rc",
+    "row": 82,
+    "category": "Овощи",
+    "name": "Краснокочанная капуста",
+    "fdc": 169977,
+    "values": [
+      31,
+      1.43,
+      0.16,
+      7.37
+    ],
+    "packaged": false,
+    "source_name": "Капуста краснокочанная"
+  },
+  {
+    "id": "cn",
+    "row": 85,
+    "category": "Овощи",
+    "name": "Кукуруза с початка",
+    "fdc": 169998,
+    "values": [
+      86,
+      3.27,
+      1.35,
+      18.7
+    ],
+    "packaged": false,
+    "source_name": "Кукуруза в початках"
+  },
+  {
+    "id": "le",
+    "row": 90,
+    "category": "Овощи",
+    "name": "Лук-порей",
+    "fdc": 169246,
+    "values": [
+      61,
+      1.5,
+      0.3,
+      14.15
+    ],
+    "packaged": false,
+    "source_name": "Лук-порей"
+  },
+  {
+    "id": "pt",
+    "row": 99,
+    "category": "Овощи",
+    "name": "Патиссон",
+    "fdc": 169289,
+    "values": [
+      18,
+      1.2,
+      0.2,
+      3.84
+    ],
+    "packaged": false,
+    "source_name": "Патиссон"
+  },
+  {
+    "id": "tr",
+    "row": 108,
+    "category": "Овощи",
+    "name": "Репа",
+    "fdc": 170465,
+    "values": [
+      28,
+      0.9,
+      0.1,
+      6.43
+    ],
+    "packaged": false,
+    "source_name": "Репа"
+  },
+  {
+    "id": "ce",
+    "row": 111,
+    "category": "Овощи",
+    "name": "Корень сельдерея",
+    "fdc": 170400,
+    "values": [
+      42,
+      1.5,
+      0.3,
+      9.2
+    ],
+    "packaged": false,
+    "source_name": "Сельдерей корневой"
+  },
+  {
+    "id": "ja",
+    "row": 114,
+    "category": "Овощи",
+    "name": "Топинамбур",
+    "fdc": 169236,
+    "values": [
+      73,
+      2,
+      0.01,
+      17.44
+    ],
+    "packaged": false,
+    "source_name": "Топинамбур"
+  },
+  {
+    "id": "pu",
+    "row": 115,
+    "category": "Овощи",
+    "name": "Тыква",
+    "fdc": 168448,
+    "values": [
+      26,
+      1,
+      0.1,
+      6.5
+    ],
+    "packaged": false,
+    "source_name": "Тыква"
+  },
+  {
+    "id": "zu",
+    "row": 117,
+    "category": "Овощи",
+    "name": "Цукини",
+    "fdc": 169291,
+    "values": [
+      17,
+      1.21,
+      0.32,
+      3.11
+    ],
+    "packaged": false,
+    "source_name": "Цукини"
+  },
+  {
+    "id": "ba",
+    "row": 118,
+    "category": "Зелень и салаты",
+    "name": "Базилик зелёный",
+    "fdc": 172232,
+    "values": [
+      23,
+      3.15,
+      0.64,
+      2.65
+    ],
+    "packaged": false,
+    "source_name": "Базилик зелёный"
+  },
+  {
+    "id": "mi",
+    "row": 127,
+    "category": "Зелень и салаты",
+    "name": "Мята",
+    "fdc": 173475,
+    "values": [
+      44,
+      3.29,
+      0.73,
+      8.41
+    ],
+    "packaged": false,
+    "source_name": "Мята"
+  },
+  {
+    "id": "pa",
+    "row": 128,
+    "category": "Зелень и салаты",
+    "name": "Петрушка",
+    "fdc": 170416,
+    "values": [
+      36,
+      2.97,
+      0.79,
+      6.33
+    ],
+    "packaged": false,
+    "source_name": "Петрушка"
+  },
+  {
+    "id": "ar",
+    "row": 129,
+    "category": "Зелень и салаты",
+    "name": "Руккола",
+    "fdc": 169387,
+    "values": [
+      25,
+      2.58,
+      0.66,
+      3.65
+    ],
+    "packaged": false,
+    "source_name": "Руккола"
+  },
+  {
+    "id": "di",
+    "row": 132,
+    "category": "Зелень и салаты",
+    "name": "Укроп",
+    "fdc": 172233,
+    "values": [
+      43,
+      3.46,
+      1.12,
+      7.02
+    ],
+    "packaged": false,
+    "source_name": "Укроп"
+  },
+  {
+    "id": "sp",
+    "row": 134,
+    "category": "Зелень и салаты",
+    "name": "Шпинат",
+    "fdc": 168462,
+    "values": [
+      23,
+      2.86,
+      0.39,
+      3.63
+    ],
+    "packaged": false,
+    "source_name": "Шпинат"
+  },
+  {
+    "id": "av",
+    "row": 153,
+    "category": "Фрукты",
+    "name": "Авокадо",
+    "fdc": 171705,
+    "values": [
+      160,
+      2,
+      14.66,
+      8.53
+    ],
+    "packaged": false,
+    "source_name": "Авокадо"
+  },
+  {
+    "id": "wa",
+    "row": 158,
+    "category": "Фрукты",
+    "name": "Арбуз",
+    "fdc": 167765,
+    "values": [
+      30,
+      0.61,
+      0.15,
+      7.55
+    ],
+    "packaged": false,
+    "source_name": "Арбуз"
+  },
+  {
+    "id": "pg",
+    "row": 161,
+    "category": "Фрукты",
+    "name": "Гранат",
+    "fdc": 169134,
+    "values": [
+      83,
+      1.67,
+      1.17,
+      18.7
+    ],
+    "packaged": false,
+    "source_name": "Гранат"
+  },
+  {
+    "id": "ro",
+    "row": 414,
+    "category": "Специи и травы",
+    "name": "Розмарин свежий",
+    "fdc": 173473,
+    "values": [
+      131,
+      3.31,
+      5.86,
+      20.7
+    ],
+    "packaged": false,
+    "source_name": "Розмарин"
+  },
+  {
+    "id": "th",
+    "row": 419,
+    "category": "Специи и травы",
+    "name": "Тимьян свежий",
+    "fdc": 173470,
+    "values": [
+      101,
+      5.56,
+      1.68,
+      24.45
+    ],
+    "packaged": false,
+    "source_name": "Тимьян"
+  },
+  {
+    "id": "milk",
+    "row": 26,
+    "category": "Молочные продукты",
+    "name": "Молоко 3,25%",
+    "fdc": 172217,
+    "values": [
+      61,
+      3.15,
+      3.27,
+      4.78
+    ],
+    "packaged": true,
+    "source_name": "Молоко"
+  },
+  {
+    "id": "buck",
+    "row": 33,
+    "category": "Крупы и хлопья",
+    "name": "Гречневые хлопья",
+    "fdc": 170685,
+    "values": [
+      346,
+      11.73,
+      2.71,
+      74.95
+    ],
+    "packaged": true,
+    "source_name": "Гречка в хлопьях"
+  },
+  {
+    "id": "rice",
+    "row": 34,
+    "category": "Крупы и хлопья",
+    "name": "Рисовые хлопья",
+    "fdc": 168931,
+    "values": [
+      358,
+      6.5,
+      0.52,
+      79.15
+    ],
+    "packaged": true,
+    "source_name": "Рис в хлопьях"
+  },
+  {
+    "id": "mil",
+    "row": 315,
+    "category": "Крупы и хлопья",
+    "name": "Пшённые хлопья",
+    "fdc": 169702,
+    "values": [
+      378,
+      11.02,
+      4.22,
+      72.85
+    ],
+    "packaged": true,
+    "source_name": "Пшённые хлопья без глютена"
+  },
+  {
+    "id": "oat",
+    "row": 312,
+    "category": "Крупы и хлопья",
+    "name": "Овсяные хлопья",
+    "fdc": 173904,
+    "values": [
+      379,
+      13.15,
+      6.52,
+      67.7
+    ],
+    "packaged": true,
+    "source_name": "Овсяные хлопья без глютена"
+  },
+  {
+    "id": "qu",
+    "row": 309,
+    "category": "Крупы и хлопья",
+    "name": "Киноа",
+    "fdc": 168874,
+    "values": [
+      368,
+      14.12,
+      6.07,
+      64.16
+    ],
+    "packaged": true,
+    "source_name": "Киноа"
+  },
+  {
+    "id": "pasta",
+    "row": 351,
+    "category": "Хлеб и макароны",
+    "name": "Кукурузные макароны",
+    "fdc": 168899,
+    "values": [
+      357,
+      7.46,
+      2.08,
+      79.26
+    ],
+    "packaged": true,
+    "source_name": "Макароны кукурузные"
+  },
+  {
+    "id": "fl",
+    "row": 339,
+    "category": "Мука и крахмал",
+    "name": "Мука рисовая",
+    "fdc": 169714,
+    "values": [
+      366,
+      5.95,
+      1.42,
+      80.13
+    ],
+    "packaged": true,
+    "source_name": "Мука рисовая"
+  },
+  {
+    "id": "curd",
+    "row": 285,
+    "category": "Молочные продукты",
+    "name": "Творог зернёный 4%",
+    "fdc": 172179,
+    "values": [
+      98,
+      11.12,
+      4.3,
+      3.38
+    ],
+    "packaged": true,
+    "source_name": "Творог зернёный"
+  },
+  {
+    "id": "moz",
+    "row": 298,
+    "category": "Сыры",
+    "name": "Моцарелла",
+    "fdc": 170845,
+    "values": [
+      299,
+      22.17,
+      22.14,
+      2.4
+    ],
+    "packaged": true,
+    "source_name": "Сыр моцарелла"
+  },
+  {
+    "id": "cream",
+    "row": 27,
+    "category": "Молочные продукты",
+    "name": "Сливки для взбивания 35–36%",
+    "fdc": 170859,
+    "values": [
+      340,
+      2.84,
+      36.08,
+      2.84
+    ],
+    "packaged": true,
+    "source_name": "Сливки"
+  },
+  {
+    "id": "but",
+    "row": 31,
+    "category": "Масла и жиры",
+    "name": "Сливочное масло без соли",
+    "fdc": 173430,
+    "values": [
+      717,
+      0.85,
+      81.11,
+      0.06
+    ],
+    "packaged": true,
+    "source_name": "Масло сливочное"
+  },
+  {
+    "id": "sour",
+    "row": 281,
+    "category": "Молочные продукты",
+    "name": "Сметана 20%",
+    "fdc": 171257,
+    "values": [
+      198,
+      2.44,
+      19.35,
+      4.63
+    ],
+    "packaged": true,
+    "source_name": "Сметана"
+  },
+  {
+    "id": "st",
+    "row": 324,
+    "category": "Мука и крахмал",
+    "name": "Кукурузный крахмал",
+    "fdc": 169698,
+    "values": [
+      381,
+      0.26,
+      0.05,
+      91.27
+    ],
+    "packaged": true,
+    "source_name": "Крахмал кукурузный"
+  },
+  {
+    "id": "sug",
+    "row": 459,
+    "category": "Сладкие продукты",
+    "name": "Сахар",
+    "fdc": 169655,
+    "values": [
+      387,
+      0,
+      0,
+      99.98
+    ],
+    "packaged": false,
+    "source_name": "Сахар белый"
+  },
+  {
+    "id": "pow",
+    "row": 462,
+    "category": "Сладкие продукты",
+    "name": "Сахарная пудра из сахара без добавок",
+    "fdc": 169656,
+    "values": [
+      389,
+      0,
+      0,
+      99.77
+    ],
+    "packaged": false,
+    "source_name": "Сахарная пудра"
+  },
+  {
+    "id": "bp",
+    "row": 439,
+    "category": "Для выпечки",
+    "name": "Безглютеновый разрыхлитель",
+    "fdc": 172804,
+    "values": [
+      51,
+      0.1,
+      0,
+      24.1
+    ],
+    "packaged": true,
+    "source_name": "Разрыхлитель без глютена"
+  },
+  {
+    "id": "coc",
+    "row": 431,
+    "category": "Для выпечки",
+    "name": "Какао-порошок без глютена",
+    "fdc": 169593,
+    "values": [
+      228,
+      19.6,
+      13.7,
+      57.9
+    ],
+    "packaged": true,
+    "source_name": "Какао-порошок"
+  },
+  {
+    "id": "crumb",
+    "row": 458,
+    "category": "Сладкие продукты",
+    "name": "Dr.Korner с молочным шоколадом",
+    "fdc": 0,
+    "values": [
+      500,
+      6.5,
+      24,
+      65
+    ],
+    "packaged": true,
+    "source_name": "Печенье без глютена и яиц"
+  },
+  {
+    "id": "salt",
+    "row": 417,
+    "category": "Специи и травы",
+    "name": "Соль поваренная",
+    "fdc": 173468,
+    "values": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "packaged": false,
+    "source_name": "Соль поваренная"
+  }
+]

@@ -1,0 +1,13 @@
+rawdata/
+.venv/
+.env*
+tmp/
+__pycache__/
+*.pyc
+node_modules/
+dist/
+*.sqlite3*
+private/
+.vscode/
+.DS_Store
+*.log

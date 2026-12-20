@@ -1,0 +1,131 @@
+<script setup>
+import {computed,ref,nextTick} from 'vue'
+import Reviews from './Reviews.vue'
+import {Pencil,RotateCcw} from '@lucide/vue'
+import {ArrowLeft,Printer,Heart,Star,UsersRound,Clock3,Flame,Minus,Plus,ScanLine,Info,Check,Timer,ChefHat} from '@lucide/vue'
+import {db,products,go,fav,photo,round,rate,units,safeTemp,openPackage,load,toast,ui} from './store'
+const props=defineProps({dish:Object})
+const r=computed(()=>props.dish)
+const count=ref(4),hover=ref(0)
+const portions=['порция','порции','порций']
+const checked=ref([])
+const anchor=ref(''),amount=ref(''),split=ref(0)
+const number=v=>Number(v.replace(',','.'))
+const valid=computed(()=>!anchor.value||(/^\d{0,6}([.,]\d{0,3})?$/.test(amount.value)&&number(amount.value)>0))
+const factor=computed(()=>anchor.value&&valid.value?number(amount.value)/r.value.ingredients[anchor.value]:count.value/4)
+const standard=computed(()=>factor.value*4)
+const servings=computed(()=>split.value||standard.value)
+const perPlate=computed(()=>r.value.values.map(v=>v*factor.value/servings.value))
+const unitsCount=computed(()=>servings.value%1?'порции':units(servings.value,portions))
+const format=n=>n>0&&n<0.005?'< 0,005':n.toLocaleString('ru-RU',{maximumFractionDigits:n<1?3:2})
+const weight=n=>n>=10?Math.round(n*10)/10:n
+const weights=computed(()=>Object.entries(r.value.ingredients).map(([k,g])=>({...products.value[k],grams:format(k===anchor.value?g*factor.value:weight(g*factor.value))})))
+function reset(){
+  count.value=4;anchor.value='';split.value=0;amount.value=''
+}
+async function editWeight(p){
+  const current=r.value.ingredients[p.id]*factor.value
+  amount.value=String(Math.max(.001,Math.round(current*1000)/1000)).replace('.',',')
+  anchor.value=p.id
+  await nextTick()
+  const input=document.getElementById('grams')
+  input.focus()
+  input.select()
+}
+function adjust(delta){
+  if(anchor.value)split.value=Math.max(1,Math.min(99,delta>0?Math.floor(servings.value)+1:Math.ceil(servings.value)-1))
+  else count.value+=delta
+}
+const packed=computed(()=>weights.value.filter(p=>p.packaged))
+function back(){if(ui.origin)history.back();else go()}
+async function printRecipe(){
+  if(!valid.value)return
+  if(packed.value.length){
+    try{await load()}catch(e){toast(e.message);return}
+    if(r.value.missing.length){toast('Проверьте актуальные упаковки');return}
+  }
+  window.print()
+}
+function toggle(i){checked.value=checked.value.includes(i)?checked.value.filter(v=>v!==i):[...checked.value,i]}
+</script>
+<template>
+<div class="recipePage" :class="{blocked:dish.missing.length||!valid}">
+<div class="crumb"><button @click="back"><ArrowLeft/>{{ui.origin==='planner'?'К меню':ui.origin==='favorites'?'В избранное':'К рецептам'}}</button>
+  <div class="row"><button class="outline" aria-label="Сохранить рецепт" :aria-pressed="db.favorites.includes(r.id)" @click="fav(r.id)"><Heart/><span>{{db.favorites.includes(r.id)?'В избранном':'В избранное'}}</span></button>
+    <button class="solid" @click="printRecipe" :disabled="!!r.missing.length||!valid" title="Чёрно-белая печать"><Printer/>Печать</button></div>
+</div>
+<section class="recipeHead">
+  <div>
+    <div class="eyebrow"><ChefHat/>{{r.kind||r.category}}</div>
+    <h1>{{r.name}}</h1>
+    <div class="stars" @mouseleave="hover=0">
+      <button v-for="i in 5" :key="i" :class="{filled:i<=(hover||db.ratings[r.id]||Math.round(r.rating))}" :aria-label="'Оценить на '+i" @mouseenter="hover=i" @click="rate(r.id,i)"><Star/></button>
+      <span>{{r.votes?r.rating.toFixed(1)+' · '+r.votes+' '+units(r.votes,['оценка','оценки','оценок']):'Оцените рецепт'}}</span>
+    </div>
+  </div>
+  <img :src="photo(r.id)" :alt="r.name">
+</section>
+<div class="ribbon">
+  <span><UsersRound/>{{valid?format(servings)+' '+unitsCount:'Уточните вес'}}</span><span><Clock3/>{{r.minutes}} мин всего</span>
+  <span><Timer/>{{r.active}} мин работы</span><span><Flame/>{{valid?Math.round(perPlate[0]):'—'}} ккал на порцию</span>
+</div>
+<section v-if="r.missing.length" class="warning">
+  <h3><ScanLine/> До готовки проверьте упаковки</h3>
+  <p>Пока нет подтверждения производителя, блюдо недоступно для меню и печати. Добавьте фото и сведения о каждой упаковке.</p>
+  <p v-if="r.missing.includes('crumb')">Молочный шоколад разрешён только в этом Dr.Korner. Расчёт предварительный до ввода состава и КБЖУ с вашей упаковки.</p>
+  <div class="facets"><button v-for="key in r.missing" @click="openPackage(key)">{{products[key].name}} <Plus/></button></div>
+</section>
+<div class="recipeBody">
+  <section class="components" :class="{invalid:!valid}">
+    <h2>Ингредиенты</h2>
+    <div class="portionControls">
+      <div class="between"><b>{{anchor?'Разделить на порции':'Количество порций'}}</b>
+        <div class="stepper">
+          <button @click="adjust(-1)" :disabled="!valid||servings<=1" aria-label="Уменьшить число порций"><Minus/></button>
+          <strong>{{format(servings)}}</strong>
+          <button @click="adjust(1)" :disabled="!valid||servings>=(anchor?99:24)" aria-label="Увеличить число порций"><Plus/></button>
+        </div>
+      </div>
+      <small v-if="!anchor">Нажмите на вес любого продукта, чтобы пересчитать весь рецепт по нему.</small>
+      <template v-else>
+        <small v-if="!valid" class="err" role="alert">Укажите вес больше нуля, до трёх знаков после запятой.</small>
+        <small v-else aria-live="polite">По весу продукта получается {{format(standard)}} {{standard%1?'стандартной порции':units(standard,['стандартная порция','стандартные порции','стандартных порций'])}}. Кнопки − и + делят это количество без изменения веса.</small>
+      </template>
+      <button v-if="anchor||count!==4" class="link" @click="reset"><RotateCcw/> Вернуть исходный рецепт</button>
+    </div>
+    <p v-if="r.pieces&&valid" class="yield">Выход {{r.pieces*factor%1?'≈':'·'}} {{format(r.pieces*factor)}} шт. по {{Math.round(r.values[0]/r.pieces)}} ккал</p>
+    <ul class="ingredients">
+      <li v-for="p in weights" :key="p.id">
+        <span>{{p.name}}</span><i></i>
+        <label v-if="anchor===p.id" class="gramEdit"><input id="grams" v-model="amount" :aria-label="'Количество — '+p.name" :aria-invalid="!valid" type="text" inputmode="decimal" maxlength="10" @keydown.enter="$event.target.blur()" @keydown.esc="reset">{{p.id==='w'?'мл':'г'}}</label>
+        <button v-else class="weight" :aria-label="'Пересчитать по весу — '+p.name" @click="editWeight(p)"><strong>{{valid?p.grams:'—'}} {{p.id==='w'?'мл':'г'}}</strong><Pencil/></button>
+        <strong class="printWeight">{{valid?p.grams:'—'}} {{p.id==='w'?'мл':'г'}}</strong>
+        <button class="mini" :aria-label="'Любимый продукт — '+p.name" :aria-pressed="db.pantry.includes(p.id)" @click="fav(p.id,'pantry')"><Heart/></button>
+      </li>
+    </ul>
+    <div v-if="valid" class="nutrition">
+      <div class="smallType">На одну порцию</div>
+      <div class="nutrients"><span v-for="(n,j) in ['ккал','белки, г','жиры, г','углеводы, г']"><b>{{j?format(round(perPlate[j])):Math.round(perPlate[0])}}</b>{{n}}</span></div>
+      <div class="bars"><span v-for="(n,i) in r.values.slice(1)" :style="{flex:n}"/></div>
+      <small>На {{format(servings)}} {{unitsCount}} — около {{Math.round(r.values[0]*factor)}} ккал</small>
+      <small v-if="split" class="splitNote">Размер одной порции — {{format(standard/split*100)}}% от исходной.</small>
+    </div>
+  </section>
+  <section class="instructions">
+    <h2>Приготовление</h2>
+    <p v-if="factor!==1" class="scaledHint">Время указано для исходного объёма. Сохраняйте толщину слоя и размер кусочков. При необходимости готовьте в несколько заходов.</p>
+    <ol><li v-for="(s,i) in r.steps" :key="i" :class="{done:checked.includes(i)}">
+    <button @click="toggle(i)" :aria-pressed="checked.includes(i)" :aria-label="'Шаг '+(i+1)"><Check v-if="checked.includes(i)"/><span v-else>{{i+1}}</span></button><span>{{s}}</span></li></ol>
+    <div v-if="r.ingredients.cream" class="tip"><Info/>Сливки жирностью 35–36% и венчики заранее охладите. Взбивайте на средней скорости. Когда след от венчика держит форму, остановитесь. Перед нанесением крема дайте основе полностью остыть. Храните десерт в холодильнике.</div>
+    <div v-if="safeTemp(r)" class="tip"><Info/>{{safeTemp(r)}}</div>
+    <div v-if="r.category==='Салаты'" class="tip"><Info/>Для ребёнка начните с четверти порции, примерно {{Math.round(perPlate[0]/4)}} ккал в дополнение к горячему.</div>
+  </section>
+</div>
+<div class="safety">
+  <p><b>Перед приготовлением.</b> Исключите даже следы куриных яиц и глютена. Используйте чистую посуду. Берите свежие цельные овощи, фрукты, зелень, мясо и рыбу без добавок и упаковки. Вымойте овощи, фрукты и зелень. Фарш делайте дома. Указан вес съедобной части.</p>
+  <p v-for="p in packed" :key="p.id"><button @click="openPackage(p.id)">{{p.name}}</button> · {{db.labels[p.id]?db.labels[p.id].maker+' — '+db.labels[p.id].product+', партия '+db.labels[p.id].lot+', до '+db.labels[p.id].expires:'упаковка не проверена'}}</p>
+  <a href="#/info">Правила проверки упаковок и расчёта калорий</a>
+</div>
+<Reviews :recipe="r.id"/>
+</div>
+</template>

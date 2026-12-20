@@ -1,0 +1,30 @@
+{
+  "name": "food",
+  "version": "1.0.0",
+  "scripts": {
+    "test": "python manage.py test",
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/RomanHuBoss/food.git"
+  },
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/RomanHuBoss/food/issues"
+  },
+  "homepage": "https://github.com/RomanHuBoss/food#readme",
+  "dependencies": {
+    "@fontsource-variable/cormorant-garamond": "^5.3.1",
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@lucide/vue": "^1.94.0",
+    "vue": "^3.5.48"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.1.2",
+    "playwright": "^1.66.1",
+    "sharp": "^0.35.6",
+    "vite": "^8.4.4"
+  }
+}

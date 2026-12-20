@@ -1,0 +1,6 @@
+Django==5.2.20
+django-simple-captcha==0.8.0
+pillow==13.0.0
+gunicorn==27.0.1
+whitenoise==6.11.0
+openpyxl==3.1.5

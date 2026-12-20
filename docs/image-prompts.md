@@ -1,0 +1,125 @@
+# Иллюстрации для каталога
+
+Встроенный ImageGen, режим photorealistic-natural. Блюда показаны для иллюстрации, состав задан в рецепте. Файлы `public/hero.webp`, `public/apple.webp`, `public/salmon.webp` и `public/dishes/1.webp` – `152.webp`. Для печати фон убирается круглой маской.
+
+## Обложка
+
+Use case: photorealistic-natural. A very wide, horizontal 2.4:1 luxury food magazine cover photograph, edge-to-edge background for a Russian recipe website. No text. Slightly overhead three-quarter shot, striking composition. A gorgeous shallow wide dark peacock-green handmade ceramic bowl with an elegant, fine, warm ochre rim, FULL of silky intensely saturated deep golden orange roasted pumpkin and fresh corn purée soup. Glossy natural spiral swirl in the thick soup. A small off-center graceful strip of buttery yellow roasted corn kernels with tiny charred edges, a few very fresh small vibrant green basil leaves. Beautifully imperfect textures. The bowl occupies the right 54 percent of frame, centered at x=73%, fills full height, rim can be cropped very slightly at bottom. On a continuous dark bottle-green subtly textured matte table, with a folded dark forest linen napkin curving around the bowl on right, a chic tarnished golden spoon near lower right, a small loose fresh basil sprig above it. A few dark amber pumpkin wedges with green skin just visible in the far upper right. Moody raking warm afternoon window light grazes food from top left, soft shadow falloff. Keep the ENTIRE left 45% of the photograph completely empty dark deep forest green negative space falling off into shadow for headline overlay, no objects there. Editorial food styling of an expensive restaurant cookbook, medium format macro detail, appetizing and natural, not CGI. No white cream, NO seeds, no bread, no pepper, no other ingredients, no typography, logos or borders.
+
+## Общий запрос для каждой сетки
+
+Use case: photorealistic-natural. Produce a single high-resolution cookbook PHOTO SPRITE SHEET, landscape 3:2 aspect ratio. EXACTLY 3 COLUMNS AND 3 ROWS of contiguous rectangular photographs of equal size in regular grid, every photo 3:2, strictly flush edge-to-edge, no gaps, no dividing lines, no inset, no lettering. Nine distinct gourmet food photographs with natural juicy textures and warm, directional afternoon window light and soft shadows. Each photograph is a CLOSE UP from directly ABOVE of one meal beautifully arranged on a single simple round handmade ceramic plate or bowl (warm white, sage, dark petrol blue, cream stoneware) at the EXACT CENTER of each cell on varied tactile light neutral table surfaces with folded natural linen or rustic wood, brass cutlery at periphery. Food fills the frame, plate diameter matches the cell height. Each dish elegant, artisan, delicious, colorful, detailed, high-end editorial photography, real food, vibrant but natural. No bread, citrus, eggs, tomatoes, pepper, nuts or incidental extra foods. NO TEXT, NO BORDERS. Strict 3 by 3. Subjects left to right:
+
+
+### 1–9
+
+ROW ONE: 1 juicy oven-roasted glazed pink salmon fillet with broccoli and dill. 2 bright green velvety green pea soup topped with peas and mint. 3 warm baked golden green apples whole stuffed with bubbling blueberries and dark purple juice.
+ROW TWO: 4 browned little round turkey meatballs on golden pumpkin purée with fresh thyme. 5 fresh cucumber ribbons with avocado and baby arugula and pomegranate salad. 6 puréed orange pumpkin corn soup with basil and corn on top in dark green bowl.
+ROW THREE: 7 golden baked zucchini boats filled with beef mince and parsley. 8 dark purple blueberry sorbet scoops with mint. 9 seared chicken breast sliced on bed of golden corn and green peas.
+
+### 10–18
+
+ROW ONE: 1 rustic clear chicken soup with tiny cauliflower florets and green onions. 2 creamy ivory cauliflower leek purée soup. 3 clear salmon fish soup with fresh dill and zucchini cubes.
+ROW TWO: 4 emerald spinach purée soup with peas. 5 ruby beet soup with thin cabbage strips and beef. 6 white creamy celeriac soup topped with small roast pumpkin cubes.
+ROW THREE: 7 clear turkey meatball and green beans soup. 8 pale green chilled avocado and cucumber soup with dill. 9 golden corn chowder with tiny chicken pieces and corn.
+
+### 19–27
+
+ROW ONE: 1 chunky lamb stew broth with turnips and leeks. 2 smooth broccoli green soup with florets. 3 light cod chowder with cauliflower and parsley.
+ROW TWO: 4 thin soup with beef and ribbons of zucchini noodles. 5 silky purple beet purée soup with bright green basil. 6 light rabbit broth with young peas leek and dill.
+ROW THREE: 7 bright green and yellow vegetable minestrone of corn beans zucchini peas. 8 pale creamy Jerusalem artichoke soup with thin roasted chips and thyme. 9 chicken soup with thin spinach shreds and strips of chicken.
+
+### 28–36
+
+ROW ONE: 1 juicy chicken pinwheel rolls filled with spinach sliced across. 2 chicken thigh pieces with roasted pumpkin and rosemary. 3 long chicken skewers with zucchini halves and basil.
+ROW TWO: 4 browned little chicken patties with sweetcorn mixed in. 5 chicken strips on green spinach and avocado. 6 roast chicken meat stuffed baked green apple halves.
+ROW THREE: 7 golden baked chicken legs with roasted cauliflower. 8 warm chicken stir fry with green beans and baby corn. 9 braised chicken and leek on celeriac purée.
+
+### 37–45
+
+ROW ONE: 1 two pan browned turkey patties with broccoli. 2 Chinese cabbage rolls filled with minced turkey and cauliflower. 3 roast turkey medallions with glossy blueberry sauce.
+ROW TWO: 4 chunky stew of turkey, eggplant and zucchini. 5 wooden turkey kebabs with grilled corn cob wheels. 6 round stuffed pattypan squash with browned turkey mince.
+ROW THREE: 7 rabbit fillet slices with peas and mint. 8 rich rabbit stew with leeks and turnips. 9 herb roasted rabbit fillet with pumpkin wedges and rosemary.
+
+### 46–54
+
+ROW ONE: 1 seared steak sliced with pomegranate and arugula. 2 beef small round meatballs in glossy green pea sauce. 3 half eggplant boat stuffed with beef mince.
+ROW TWO: 4 ground beef shepherds pie browned cauliflower mash crust. 5 beef strips and broccoli with green onions. 6 mini beef burger lettuce wraps with avocado.
+ROW THREE: 7 juicy glazed lamb chops with mint and green beans. 8 lamb mince kebabs on skewers and cucumber. 9 browned veal cutlets with grilled zucchini.
+
+### 55–63
+
+ROW ONE: 1 baked cod with purée of peas. 2 hake on ribbons of zucchini in parchment. 3 baked salmon with sweet roasted beet cubes.
+ROW TWO: 4 seared salmon cubes avocado and cucumber bowl. 5 golden cod fishcakes and dill. 6 white hake fillet with golden roasted corn salsa and parsley.
+ROW THREE: 7 pink salmon steak with green asparagus beans. 8 grilled salmon chunks on skewers with zucchini. 9 thick cod fillet on bright orange pumpkin mash.
+
+### 64–72
+
+ROW ONE: 1 golden cauliflower steaks with green basil and pea mash. 2 large roast pumpkin wedges with bright ruby pomegranate and mint. 3 thin green courgette noodle spirals with avocado basil pesto.
+ROW TWO: 4 whole baked eggplant cut lengthwise topped with mint and pomegranate. 5 sweet golden corn cob rounds with basil. 6 green beans with sweet corn kernels and green onions.
+ROW THREE: 7 pale cauliflower finely chopped like rice with peas and dill. 8 roasted golden Jerusalem artichokes with thyme. 9 cabbage wedges braised with fresh dill.
+
+### 73–81
+
+ROW ONE: 1 parsley-speckled mashed celeriac, rosemary. 2 thin roast turnip slices and pumpkin alternating in a round gratin. 3 juicy broccoli with pea sauce.
+ROW TWO: 4 shiny beetroot and avocado carpaccio circles. 5 fresh green pea cucumber and lettuce salad. 6 pale shredded Chinese cabbage with corn salad and blue-green dill.
+ROW THREE: 7 purple red cabbage salad and pomegranate. 8 warm eggplant salad with basil and baby arugula. 9 lettuce salad with sliced chicken and avocado.
+
+### 82–90
+
+ROW ONE: 1 warm broccoli salad with roast salmon pieces. 2 sweet beetroot cubes and peas salad. 3 corn avocado and fresh cucumber salad.
+ROW TWO: 4 lettuce cups filled with chopped tender turkey and peas. 5 cucumber cups filled with avocado mousse. 6 grilled zucchini ribbons rolled around pink salmon.
+ROW THREE: 7 smooth smoky eggplant spread with fresh raw cucumber sticks. 8 round mini baked pumpkin slices topped with moist pulled chicken. 9 golden corn and green pea rough dip with cucumber rounds.
+
+### 91–99
+
+ROW ONE: 1 watermelon mint granita crushed small ice crystals red. 2 cooked green apple purée and blueberry compote marbled dessert. 3 sunset orange roasted pumpkin mousse with pomegranate arils.
+ROW TWO: 4 pink watermelon cubes with blueberries and mint. 5 smooth deep purple avocado blueberry cream dessert. 6 golden green baked apple slices with roast pumpkin and thyme.
+ROW THREE: 7 bright small shot glasses of dark purple fresh blueberry mousse. 8 watermelon triangle slices with pomegranate arils. 9 dark jammy stewed blueberries with baked green apple wedges in individual ramekin.
+
+### 100–108
+
+ROW ONE: 1 hearty breakfast bowl golden whole sweet corn porridge with roasted pumpkin and pureed corn, basil. 2 warm bowl of mashed young green peas and golden corn with freshly sliced avocado. 3 sweet silky tangerine pumpkin and baked green apple breakfast porridge with blueberries.
+ROW TWO: 4 halved avocado filled with pink baked salmon flakes and dill. 5 golden toast-like ovals of roast pumpkin topped with avocado mash and pomegranate. 6 breakfast bowl topped with sliced juicy chicken roasted pumpkin and avocado slices.
+ROW THREE: 7 warm yellow corn porridge topped with seared pieces of salmon, and dill. 8 baked chunky turkey-and-zucchini muffin cups (only pink turkey and chopped green bits). 9 diced warm roasted Jerusalem artichokes with sliced avocado, fresh cucumber and grilled salmon chunks.
+
+### 109–117
+
+ROW ONE: 1 creamy white rice flake milk porridge with blueberries. 2 creamy light brown buckwheat flake porridge with soft baked green apple. 3 bright yellow millet flake porridge with pumpkin pureed in milk.
+ROW TWO: 4 oat flake porridge with dark blueberry swirl. 5 steamed quinoa bowl with roasted chicken and broccoli. 6 short spiral yellow corn pasta with pink salmon flakes and spinach.
+ROW THREE: 7 round fluffy golden rice flour pancakes with blueberries. 8 small white cottage cheese breakfast bowl with blueberries and mint. 9 baked eggplant half with stringy mozzarella cheese and basil.
+## Дополнительные обложки
+
+Файлы `public/salmon.webp` и `public/apple.webp`.
+
+Use case: photorealistic-natural. A very wide, horizontal 2.4:1 luxury food magazine cover photograph, edge-to-edge background for a Russian recipe website. No text. Slightly overhead three-quarter shot, striking composition. A gorgeous large round dark teal-green handmade ceramic plate with a thin gold rim, a generous fillet of lightly seared orange salmon glistening with its own natural juices, on a bed of vivid green broccoli florets, a few small delicate sprigs of fresh dill on top. Beautiful roasted textures. The plate occupies the right 54 percent of frame, centered at x=73%, fills full height, rim can be cropped very slightly at bottom. On a continuous dark bottle-green subtly textured matte table, with a folded dark forest linen napkin curving around the plate on right, a chic tarnished golden fork near lower right, a little fresh sprig of dill in upper right. Moody raking warm afternoon window light grazes food from top left, soft shadow falloff. Keep the ENTIRE left 45% of the photograph completely empty dark deep forest green negative space falling off into shadow for headline overlay, no objects there. Editorial food styling of an expensive restaurant cookbook, medium format macro detail, appetizing and natural, not CGI. No white cream, NO seeds, no bread, no pepper, no other ingredients, no typography, logos or borders.
+
+Use case: photorealistic-natural. A very wide, horizontal 2.4:1 luxury food magazine cover photograph, edge-to-edge background for a Russian recipe website. No text. Slightly overhead three-quarter shot, striking composition. A gorgeous round dark-green handmade ceramic plate with a thin golden rim, with three beautiful large warm roasted golden green apples stuffed with juicy deep purple blueberries. Fresh mint leaves. Glossy dark purple blueberry juices cascading down one of the apples. The plate occupies the right 54 percent of frame, centered at x=73%, fills full height, rim can be cropped very slightly at bottom. On a continuous dark bottle-green subtly textured matte table, with a folded dark forest linen napkin curving around the plate on right, a chic tarnished golden spoon near lower right, a small mint sprig and a few scattered blueberries in the upper right. Moody raking warm afternoon window light grazes food from top left, soft shadow falloff. Keep the ENTIRE left 45% of the photograph completely empty dark deep forest green negative space falling off into shadow for headline overlay, no objects there. Editorial food styling of an expensive restaurant cookbook, medium format macro detail, appetizing and natural, not CGI. No white cream, NO seeds, no bread, no pepper, no other ingredients, no typography, logos or borders.
+## Выпечка и десерты
+
+Файлы `public/dishes/118.webp` – `148.webp`.
+
+### 118–126
+
+Baking issue, rich light bakery cookbook. ROW ONE: 1 two golden Russian sochniki pastries (shortcrust pastry circles folded in half over visible white sweet cottage cheese filling, crescent profile). 2 same soft folded half-moon golden pastries with cottage cheese and vivid blueberries peeking from opening. 3 golden shortcrust half-moon pastries filled with white cheese and diced baked apple.
+ROW TWO: 4 small fluted shortbread tartlets filled with piped clouds of pure white whipped cream and fresh blueberries. 5 beautiful bright orange pumpkin tart ring topped with tiny whipped cream rosettes. 6 golden apple tart with thin slices of soft baked apple arranged in concentric rose shape in a low fluted crust.
+ROW THREE: 7 mini chocolate layer cake with white whipped cream between each layer, cocoa dusting and blueberries on top. 8 mini stack of thin golden crepes layered with white whipped cream and topped with fresh blueberries. 9 individual deconstructed white cheese cake trifles with layers of purple blueberry sauce, homemade golden cookie crumbs and whipped cream swirls on top.
+
+### 127–135
+
+ROW ONE: 1 small round chewy golden apple oat cookies. 2 beautiful dark chocolate crinkle cookies with little powder sugar dusting. 3 golden triangular folded curd sugar cookies.
+ROW TWO: 4 thick fluffy blueberry fritter pancakes with juicy blueberries on the side. 5 tender round pan browned syrniki cottage cheese cakes and whipped cream. 6 golden small pumpkin pancakes with streaks of dark violet blueberry coulis.
+ROW THREE: 7 thin lace golden crepes folded into quarters with heaps of whipped cream and blueberries. 8 rolled chocolate crepes with white cream filling, sliced at angles. 9 thin pancakes, envelopes stuffed with hot baked apple cubes.
+
+### 136–144
+
+A French bakery feel, all eggless. ROW ONE: 1 delightful small golden ring-shaped baked doughnuts dusted with powdered sugar. 2 dark chocolate ring doughnuts with dark chocolate glaze and blueberries. 3 three mini golden baked doughnut buns with white piped whipped cream peeking out of their sides, blue berry coulis.
+ROW TWO: 4 two rectangular mini millefeuille of thin golden flat biscuit layers with thick white whipped cream and fresh blueberries. 5 individual thin crisp cookie rolls filled with whipped cream, open tube ends. 6 two short golden fluted shortcake baskets with whipped cream high swirls and baked green apple dices.
+ROW THREE: 7 chocolate muffins in paper cases with piped white whipped cream and a dark blueberry on top. 8 beautiful small cottage cheese danish pastries round open top mini vatrushki with creamy cheese centre and blueberries. 9 sliced baked golden pumpkin loaf cake with a dollop of whipped cream.
+
+### 145–148
+
+Use case: photorealistic-natural. A single high resolution horizontal 3:2 cookbook photo sprite, exactly TWO columns by TWO rows of equal rectangles with no borders, no text or gaps. In each cell one plate centered viewed from directly above. Warm afternoon light, stoneware, rustic linens, creamy ivory tones. Cell top left: three overlapping golden yellow flat rustic sweetcorn cachapa griddle cakes, with bits of fresh golden corn clearly visible in pancake batter and some blueberry compote on top. Cell top right: layered dessert trifles in short clear cups with whipped cream, crushed dark cocoa cookies and fresh blueberries. Cell bottom left: small round no bake white whipped cream mini cake with a dark chocolate cookie crumb crust, dusted with cocoa powder and fresh blueberries. Cell bottom right: whole baked golden green apples with big rosettes of whipped cream on top, sprinkled with crushed dark chocolate cookie crumbs. Delicious and realistic, warm shadows and honest textures. No eggs, wheat, nuts or other foodstuffs, no text, strict 2x2.
+### 149–152
+
+Use case: photorealistic-natural. A single high resolution horizontal 3:2 cookbook photo sprite, exactly TWO columns by TWO rows of equal rectangles with no borders, text or gaps. In each cell one separate dessert in a shallow white ceramic bowl in the exact center of that quarter viewed from directly above. Warm afternoon light with soft creamy shadows, stoneware, rustic linens, creamy ivory tabletop. Cell top left: thick glossy apricot colored vivid golden orange velvety cream made with steamed pumpkin and baked green apple purée with elegant swirls from a spoon, topped with three tiny caramelized diced baked apple pieces and a single mint leaf. Cell top right: piped pale ivory apple pastry cream custard, silky smooth rosettes topped with tiny golden baked apple dices. Cell bottom left: bright lilac thick creamy blueberry pastry cream in smooth swirls with a few perfect blueberries centered on top. Cell bottom right: pale apricot-orange smooth rich pumpkin custard creme patissiere with ripples from a spoon and a tiny dollop of deep indigo crushed blueberry sauce on top. Delicious French dessert styling and editorial photorealism. No peaches, eggs, wheat, nuts or other foodstuffs, no text, strict 2x2.
