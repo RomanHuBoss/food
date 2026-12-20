@@ -572,11 +572,19 @@ label.check{display:flex;gap:10px;align-items:flex-start;font-weight:590;cursor:
   .nutrients{display:grid;grid-template-columns:1fr 1fr;margin:3mm 0;font-size:9pt}
   .nutrients b{font-size:12pt}
   /* Keep the allergy notice, frozen berry instructions and nutrition together. */
-  .densePrint .recipeHead img,.recipePage:has(.ingredientNotice):has(.berryDetails) .recipeHead img{width:28mm;height:28mm}
-  .densePrint .recipeHead h1,.recipePage:has(.ingredientNotice):has(.berryDetails) .recipeHead h1{font-size:25pt;margin:1mm 0}
-  .densePrint .ribbon,.recipePage:has(.ingredientNotice):has(.berryDetails) .ribbon{padding:2mm 0}
-  .ingredientNotice~.berryBox:has(.berryDetails)~.recipeBody{margin:3mm 0}
-  .densePrint .ingredients li,.berryBox:has(.berryDetails)~.recipeBody .ingredients li{line-height:1.35;margin:1.4mm 0}
+  .densePrint .recipeHead img{width:26mm;height:26mm}
+  .densePrint .recipeHead h1{font-size:25pt;margin:1mm 0}
+  .densePrint .ribbon{padding:2mm 0}
+  .densePrint .ingredientNotice{padding:1.5mm 0}
+  .densePrint .ingredientNotice p+p,.densePrint .splitNote{margin-top:1mm}
+  .densePrint .berryDetails{margin-top:1.5mm;line-height:1.25}
+  .densePrint .berryHeat p,.densePrint .berryHeat small{margin-top:0.6mm}
+  .berryBox:has(.berryDetails)~.recipeBody .ingredients li{line-height:1.35;margin:1.4mm 0}
+  .densePrint .recipeBody{grid-template-columns:42% 58%;margin:3mm 0}
+  .densePrint .yield,.densePrint .ingredients{margin:2mm 0}
+  .densePrint .recipeBody .ingredients li{font-size:9.5pt;line-height:1.25;margin:1mm 0}
+  .densePrint .eggEquivalent{margin-top:1px;line-height:1.2}
+  .densePrint .nutrition{padding:1.5mm 0;line-height:1.25}
   .densePrint .nutrients,.berryBox:has(.berryDetails)~.recipeBody .nutrients{grid-template-columns:repeat(4,auto);gap:3px;font-size:8pt;margin:2mm 0}
   .berryBox:has(.berryDetails)~.recipeBody .scaledHint{margin:1mm 0}
   .berryBox:has(.berryDetails)~.recipeBody .instructions ol{margin:2mm 0}

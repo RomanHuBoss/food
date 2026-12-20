@@ -10,6 +10,8 @@ const props=defineProps({dish:Object})
 const hasBlue=!!props.dish.ingredients.bb
 const canJam=!!props.dish.berries?.jam
 const pots=props.dish.kind==='В горшочках'
+const crepes=props.dish.kind==='Блины'||props.dish.id===125
+const whippedCream=props.dish.ingredients.cream&&!pots&&![171,174].includes(props.dish.id)
 const blue=ref(hasBlue&&['bbf','bbh'].includes(ui.blue)?ui.blue:'bb')
 const rasp=ref(props.dish.berries&&(['ras','rasf','rash'].includes(ui.rasp)||(canJam&&ui.rasp==='jam'))?ui.rasp:'')
 const microwave=ref(!!(props.dish.microwave&&ui.microwave))
@@ -36,6 +38,8 @@ const weight=n=>n>=10?Math.round(n*10)/10:n
 const weights=computed(()=>Object.entries(r.value.ingredients).map(([k,g])=>({...products.value[k],
   name:k==='bb'&&blue.value==='bbh'?'Голубика домашней заморозки':k==='ras'&&rasp.value==='rash'?'Малина домашней заморозки':products.value[k].name,
   grams:format(k===anchor.value?g*factor.value:weight(g*factor.value))})))
+const densePrint=computed(()=>weights.value.length>=10||pots||!!r.value.ingredients.yeast||
+  (!!(r.value.ingredients.fl||r.value.ingredients.qe)&&!!(microwave.value||frozen.value||rasp.value||split.value)))
 function changeBerry(choice,value){
   const keep=factor.value
   if(choice==='blue')blue.value=value
@@ -99,7 +103,7 @@ async function printRecipe(){
 function toggle(i){checked.value=checked.value.includes(i)?checked.value.filter(v=>v!==i):[...checked.value,i]}
 </script>
 <template>
-<div class="recipePage" :class="{blocked:r.missing.length||!valid, densePrint:weights.length>=10||r.ingredients.yeast}">
+<div class="recipePage" :class="{blocked:r.missing.length||!valid, densePrint}">
 <div class="crumb"><button @click="back"><ArrowLeft/>{{ui.origin==='planner'?'К меню':ui.origin==='favorites'?'В избранное':'К рецептам'}}</button>
   <div class="row"><button class="outline" aria-label="Сохранить рецепт" :aria-pressed="db.favorites.includes(r.id)" @click="fav(r.id)"><Heart/><span>{{db.favorites.includes(r.id)?'В избранном':'В избранное'}}</span></button>
     <button class="solid" @click="printRecipe" :disabled="!!r.missing.length||!valid" title="Чёрно-белая печать"><Printer/>Печать</button></div>
@@ -219,6 +223,9 @@ function toggle(i){checked.value=checked.value.includes(i)?checked.value.filter(
         </template>
         <small v-if="pots&&valid" class="eggEquivalent">На горшочек {{format(weight(r.ingredients[p.id]*factor/potCount))}} {{p.id==='w'?'мл':'г'}}</small>
         <small v-if="valid&&r.id===175&&p.id==='sour'" class="eggEquivalent">В начинку и для подачи по {{format(weight(r.ingredients.sour*factor/2))}} г</small>
+        <small v-if="crepes&&p.id==='olive'" class="eggEquivalent">Всё в тесто. Сковороду не смазывайте.</small>
+        <small v-if="valid&&whippedCream&&r.pieces&&p.id==='cream'" class="eggEquivalent">{{crepes?'На блин':'На 1 шт.'}} {{format(r.ingredients.cream/r.pieces)}} г до взбивания</small>
+        <small v-if="valid&&r.id===133&&(p.id==='bb'||p.id==='bbf')" class="eggEquivalent">На блин {{format(r.ingredients[p.id]/r.pieces)}} г ягод</small>
         <small v-if="valid&&r.ingredients.yeast&&p.id==='cream'" class="eggEquivalent">В тесто {{format(r.ingredients.cream*2/3*factor)}} г, для слоёв {{format(r.ingredients.cream/3*factor)}} г</small>
         <small v-if="valid&&r.ingredients.yeast&&p.id==='sug'" class="eggEquivalent">В тесто и для посыпки по {{format(r.ingredients.sug/2*factor)}} г</small>
         <small v-if="valid&&(r.id===172||r.id===173)&&p.id==='sug'" class="eggEquivalent">В бисквит {{format(r.ingredients.sug*4/5*factor)}} г, в пропитку {{format(r.ingredients.sug/5*factor)}} г</small>
@@ -243,7 +250,7 @@ function toggle(i){checked.value=checked.value.includes(i)?checked.value.filter(
     <p v-if="factor!==1" class="scaledHint">Время указано для исходного объёма. Сохраняйте толщину слоя и размер кусочков. При необходимости готовьте в несколько заходов.</p>
     <ol><li v-for="(s,i) in r.steps" :key="i" :class="{done:checked.includes(i)}">
     <button @click="toggle(i)" :aria-pressed="checked.includes(i)" :aria-label="'Шаг '+(i+1)"><Check v-if="checked.includes(i)"/><span v-else>{{i+1}}</span></button><span>{{s}}<BunFold v-if="r.id===171&&i===3"/></span></li></ol>
-    <div v-if="r.ingredients.cream&&!pots&&![171,174].includes(r.id)" class="tip"><Info/>Сливки жирностью 35–36% и венчики заранее охладите. Взбивайте на средней скорости. Когда след от венчика держит форму, остановитесь. Перед нанесением крема дайте основе полностью остыть. Храните десерт в холодильнике.</div>
+    <div v-if="whippedCream" class="tip"><Info/>Охладите сливки, посуду и венчик. Небольшую порцию удобно взбить вручную в узком стакане. Как только след от венчика держит форму, остановитесь. Наносите крем на остывшую основу. Храните десерт в холодильнике.</div>
     <div v-if="safeTemp(r)&&!pots" class="tip"><Info/>{{safeTemp(r)}}</div>
     <div v-if="r.category==='Салаты'" class="tip"><Info/>Для ребёнка начните с четверти порции, примерно {{Math.round(perPlate[0]/4)}} ккал в дополнение к горячему.</div>
   </section>
