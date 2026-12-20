@@ -5,18 +5,18 @@ import {db,auth,fav,openPackage,matches,clear,go,filters,units} from './store'
 const props=defineProps({favorites:Boolean})
 const query=ref(''),filter=ref('')
 const list=computed(()=>db.products.filter(p=>(!props.favorites||db.pantry.includes(p.id))&&matches(p,query.value)&&
- (!filter.value||filter.value==='pack'&&p.packaged||filter.value==='fresh'&&!p.packaged||filter.value==='mine'&&db.labels[p.id])))
+ (!filter.value||filter.value==='exempt'&&p.exempt||filter.value==='pack'&&p.packaged||filter.value==='fresh'&&!p.packaged||filter.value==='mine'&&db.labels[p.id])))
 function useProduct(id){clear();filters.items=[id];go();setTimeout(()=>document.getElementById('list')?.scrollIntoView(),100)}
 const counts=computed(()=>Object.fromEntries(db.products.map(p=>[p.id,db.recipes.filter(r=>p.id in r.ingredients||r.berries&&['bbf','ras','rasf'].includes(p.id)).length])))
 </script>
 <template>
 <template v-if="!favorites">
   <h1 class="pageTitle">Продукты</h1>
-  <p class="lead">Справочник ингредиентов для семейных рецептов. Семья разрешила без проверки этикетки соль, сахар, цельные перепелиные яйца в скорлупе, универсальную муку без глютена Garnec и рисовые хлебцы Dr.Korner с молочным шоколадом. Для остальных фасованных продуктов сохраните подтверждение по каждой упаковке.</p>
+  <p class="lead">Для молока, кефира, сметаны и сливок для взбивания подтверждение упаковки не требуется. Все исключения семьи можно посмотреть в фильтре «Семейные исключения».</p>
   <a class="detailLink" href="#/info"><BookOpen/>Производители и проверка маркировки <ArrowRight/></a>
 </template>
 <div class="tools productTools"><label class="search"><Search/><input placeholder="Найти продукт" v-model="query" aria-label="Поиск продуктов"></label>
-<select v-model="filter" aria-label="Тип продукта"><option value="">Все продукты</option><option value="fresh">Без проверки этикетки</option><option value="pack">Требуют маркировки</option><option value="mine">Мои упаковки</option></select></div>
+<select v-model="filter" aria-label="Тип продукта"><option value="">Все продукты</option><option value="fresh">Без проверки этикетки</option><option value="exempt">Семейные исключения</option><option value="pack">Требуют маркировки</option><option value="mine">Мои упаковки</option></select></div>
 <div class="productRows" v-if="list.length">
   <article v-for="p in list" :key="p.id">
     <button class="mini" :aria-label="'В избранное — '+p.name" :aria-pressed="db.pantry.includes(p.id)" @click="fav(p.id,'pantry')"><Heart/></button>
@@ -24,7 +24,7 @@ const counts=computed(()=>Object.fromEntries(db.products.map(p=>[p.id,db.recipes
     <div><b>{{p.values[0]}} ккал</b><small>на 100 г</small></div>
     <div class="productStatus">
       <button v-if="p.packaged" class="link" @click="openPackage(p.id)"><component :is="db.labels[p.id]?ShieldCheck:ScanLine"/>{{db.labels[p.id]?.product||'Проверить этикетку'}}</button>
-      <small v-else>{{['salt','sug','pow','crumb','qe','fl'].includes(p.id)?'Семейное исключение':p.id==='w'?'Негазированная':p.id==='ap'?'Только после запекания':p.id==='be'?'Только после варки':'Свежий продукт без добавок'}}</small>
+      <small v-else>{{p.exempt?'Семейное исключение':p.id==='w'?'Негазированная':p.id==='ap'?'Только после запекания':p.id==='be'?'Только после варки':'Свежий продукт без добавок'}}</small>
     </div>
     <button class="link" @click="useProduct(p.id)">{{counts[p.id]}} {{units(counts[p.id])}} <ArrowUpRight/></button>
   </article>

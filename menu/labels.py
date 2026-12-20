@@ -1,5 +1,19 @@
-"""Conservative text screening. A family member must also read and attest the actual label."""
+"""Family exceptions and screening for products that need a verified label."""
 import re
+
+# Approval of a specific product never grants an exemption to the whole category.
+EXEMPT = {
+    "salt": (417, "Соль поваренная"),
+    "sug": (459, "Сахар"),
+    "pow": (462, "Сахарная пудра из сахара без добавок"),
+    "crumb": (458, "Рисовые хлебцы Dr.Korner с молочным шоколадом"),
+    "qe": (14, "Перепелиные яйца в скорлупе"),
+    "fl": (342, "Мука универсальная без глютена Garnec"),
+    "milk": (26, "Молоко 3,25%"),
+    "kefir": (28, "Кефир 2,5%"),
+    "cream": (27, "Сливки для взбивания 35–36%"),
+    "sour": (281, "Сметана 20%"),
+}
 
 EGG = r"(?:(?:куриных )?яиц|куриного яйца|яичного белка и желтка|яиц \(белка и желтка\))"
 GLUTEN = r"глютена"

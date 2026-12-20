@@ -1,3 +1,4 @@
+import re
 from datetime import timedelta
 from io import BytesIO, StringIO
 from pathlib import Path
@@ -32,7 +33,7 @@ class CookbookTests(TestCase):
         call_command("seed", stdout=StringIO())
         meals, _ = dishes(AnonymousUser())
         self.assertEqual(len(meals), 170)
-        self.assertEqual(sum(not m["missing"] for m in meals.values()), 121)
+        self.assertEqual(sum(not m["missing"] for m in meals.values()), 125)
         self.assertEqual(len({m["name"] for m in meals.values()}), len(meals))
         foods = {p.id:p for p in Ingredient.objects.all()}
         for entry in meals.values():
@@ -43,7 +44,7 @@ class CookbookTests(TestCase):
             self.assertAlmostEqual(entry["values"][0],calories,places=2)
             self.assertGreater(calories, 0)
         self.assertAlmostEqual(meals[6]["values"][0], 850*.26+360*.86+100*.61+12*.23)
-        self.assertEqual(set(meals[109]["missing"]),{"rice","milk"})
+        self.assertEqual(meals[109]["missing"],["rice"])
 
     def test_registration_login_challenge(self):
         data = dict(type="register", name="MyTestUser", password="safe-random-plants-8545")
@@ -114,30 +115,30 @@ class CookbookTests(TestCase):
             return self.client.post("/api/package/"+key,data).status_code
         self.assertEqual(upload("salt"),404)
         self.assertEqual(upload("crumb"),404)
-        self.assertEqual(upload("cream",cal="321"),400)
-        self.assertEqual(upload("cream",cal="330",protein="3",fat="35",carb="3"),200)
-        self.assertAlmostEqual(dishes(self.b)[0][146]["values"][0]-dishes(self.a)[0][146]["values"][0],20)
-        self.assertFalse(dishes(self.a)[0][148]["missing"])
-        self.assertEqual(dishes(self.b)[0][148]["missing"],["cream"])
+        for key in ("milk","kefir","sour","cream"):
+            self.assertEqual(upload(key),404)
+        self.assertEqual(upload("curd",cal="108"),400)
+        self.assertEqual(upload("curd",cal="108",protein="12",fat="5",carb="3"),200)
+        self.assertAlmostEqual(dishes(self.a)[0][146]["values"][0]-dishes(self.b)[0][146]["values"][0],18)
+        self.assertFalse(dishes(self.a)[0][146]["missing"])
+        self.assertEqual(dishes(self.b)[0][146]["missing"],["curd"])
         self.assertEqual(upload("rice",egg="no"),400)
         self.assertEqual(upload("rice",quote="Без глютена"),400)
         self.assertEqual(upload("rice",mark="без глютена"),400)
         self.assertEqual(upload("rice",photo="none"),400)
         self.assertEqual(upload("rice",expires=str(localdate()-timedelta(days=1))),400)
         self.assertEqual(upload("rice"),200)
-        self.assertEqual(dishes(self.a)[0][109]["missing"],["milk"])
-        self.assertEqual(upload("milk"),200)
         self.assertEqual(dishes(self.a)[0][109]["missing"],[])
         self.assertEqual(self.client.get("/api/package/rice").status_code,200)
         self.assertEqual(self.post("menu",profile=0,low=1400,high=1500,fixed=[109,6,1,3,4,65],save=True).status_code,200)
         self.client.force_login(self.b)
         self.assertEqual(self.client.get("/api/package/rice").status_code,404)
-        self.assertEqual(len(dishes(self.b)[0][109]["missing"]),2)
+        self.assertEqual(dishes(self.b)[0][109]["missing"],["rice"])
         self.client.force_login(self.a)
-        Package.objects.filter(ingredient_id="milk").update(expires=localdate()-timedelta(days=1))
+        Package.objects.filter(ingredient_id="rice").update(expires=localdate()-timedelta(days=1))
         self.assertEqual(self.client.get("/api/catalog").json()["plans"],{})
         self.assertEqual(self.client.delete("/api/package/rice").status_code,200)
-        self.assertEqual(len(dishes(self.a)[0][109]["missing"]),2)
+        self.assertEqual(dishes(self.a)[0][109]["missing"],["rice"])
 
     def test_planner(self):
         catalog,_=dishes(AnonymousUser())
@@ -191,7 +192,7 @@ class CookbookTests(TestCase):
         self.assertEqual(Ingredient.objects.get(pk="crumb").name,
                          "Рисовые хлебцы Dr.Korner с молочным шоколадом")
         self.assertEqual({i:set(r["missing"]) for i,r in catalog.items() if "crumb" in r["ingredients"]},
-                         {146:{"cream","curd"}, 147:{"but","curd","cream","coc"}, 148:{"cream"}})
+                         {146:{"curd"}, 147:{"but","curd","coc"}, 148:set()})
 
     def test_garnec_and_quail(self):
         catalog,_=dishes(AnonymousUser())
@@ -205,7 +206,7 @@ class CookbookTests(TestCase):
         self.assertEqual([x for x in range(1,153) if "fl" in catalog[x]["ingredients"]],
                          [115,*range(118,145)])
         self.assertEqual(sum("fl" in d["ingredients"] for d in catalog.values()),37)
-        self.assertEqual(sum("qe" in d["ingredients"] for d in catalog.values()),18)
+        self.assertEqual(sum("qe" in d["ingredients"] for d in catalog.values()),39)
         for dish in catalog.values():
             if "fl" in dish["ingredients"]:
                 text=" ".join([dish["name"],*dish["steps"]]).lower()
@@ -221,7 +222,44 @@ class CookbookTests(TestCase):
                 self.assertAlmostEqual(dish["values"][index],expected,delta=0.005001)
         self.assertFalse(catalog[153]["missing"])
         self.assertFalse(catalog[162]["missing"])
-        self.assertEqual(set(catalog[157]["missing"]),{"milk","but"})
+        self.assertEqual(catalog[157]["missing"],["but"])
+
+    def test_dairy_exceptions(self):
+        data = self.client.get("/api/catalog").json()
+        foods = {p["id"]:p for p in data["products"]}
+        dairy = {"milk", "cream", "sour", "kefir"}
+        self.assertEqual({k for k,p in foods.items() if p["exempt"]},
+                         dairy | {"salt", "sug", "pow", "qe", "crumb", "fl"})
+        self.assertEqual(foods["kefir"]["values"], [51,3,2.5,4])
+        self.assertTrue(all(not foods[k]["packaged"] for k in dairy))
+        self.assertTrue(all(foods[k]["packaged"] for k in ("curd", "but", "moz")))
+        for recipe in data["recipes"]:
+            self.assertTrue(dairy.isdisjoint(recipe["missing"]))
+            self.assertEqual(set(recipe["missing"]),
+                             {k for k in recipe["ingredients"] if foods[k]["packaged"]})
+
+    def test_revised_baking(self):
+        catalog,_ = dishes(AnonymousUser())
+        baking = {i for i,d in catalog.items() if i <= 152 and d["category"] == "Выпечка"}
+        self.assertEqual(len(baking), 28)
+        eggless = {121,123,126,127,129,139,141,145}
+        self.assertEqual({i for i in baking if "qe" not in catalog[i]["ingredients"]}, eggless)
+        self.assertEqual(catalog[115]["ingredients"]["qe"],54)
+        self.assertEqual(catalog[130]["ingredients"]["kefir"],190)
+        for i in (115, 133, 148, 170):
+            self.assertFalse(catalog[i]["missing"])
+        for i in (125,133,134,135):
+            self.assertNotIn("st",catalog[i]["ingredients"])
+            self.assertEqual(catalog[i]["ingredients"]["qe"],72)
+        for i in baking | {115}:
+            dish = catalog[i]
+            parts = dish["ingredients"]
+            overrides = dish.get("berries",{}).get("overrides",{})
+            for steps in [dish["steps"], [overrides.get(str(n),s) for n,s in enumerate(dish["steps"],1)]]:
+                instructions = " ".join(steps).lower()
+                self.assertEqual("qe" in parts, "перепел" in instructions, i)
+                self.assertEqual("st" in parts, bool(re.search(r"\bкрахмал(?:а|ом)?\b", instructions)), i)
+                self.assertEqual("kefir" in parts, "кефир" in instructions, i)
 
     def test_berry_options(self):
         for key in ["bb","ras"]:

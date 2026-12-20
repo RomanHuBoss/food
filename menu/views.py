@@ -19,7 +19,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_GET, require_POST, require_http_methods
 from .models import Recipe, Ingredient, Rating, Package, Menu, Review
-from .labels import explicit_no_traces
+from .labels import EXEMPT, explicit_no_traces
 from .planner import dishes, PROFILES, propose
 
 
@@ -61,6 +61,7 @@ def catalog(request):
     if result["moderator"]:
         result["pendingReviews"] = Review.objects.filter(state=Review.State.PENDING).count()
     for item in result["products"]:
+        item["exempt"] = not item["packaged"] and EXEMPT.get(item["id"]) == (item["row"], item["name"])
         personal = proof.get(item["id"], {}).get("nutrition")
         if personal:
             item["values"] = personal

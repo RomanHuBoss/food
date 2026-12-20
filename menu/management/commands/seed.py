@@ -3,24 +3,16 @@ import re
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
+from menu.labels import EXEMPT
 from menu.models import Ingredient, Recipe, Portion
 
 # Explicit list of whole foods reviewed against the source. New items fail closed.
 WHOLE = {19,20,21,22,24,35,36,37,44,45,50,51,52,53,60,62,74,79,82,85,
          90,99,108,111,114,115,117,118,127,128,129,132,134,153,158,161,
          204,209,246,414,419,472}
-# Approval of a specific product never grants an exemption to the whole category.
-EXEMPT = {
-    "salt": (417, "Соль поваренная"),
-    "sug": (459, "Сахар"),
-    "pow": (462, "Сахарная пудра из сахара без добавок"),
-    "crumb": (458, "Рисовые хлебцы Dr.Korner с молочным шоколадом"),
-    "qe": (14, "Перепелиные яйца в скорлупе"),
-    "fl": (342, "Мука универсальная без глютена Garnec"),
-}
 BERRIES = {"bb":(62,False), "bbf":(62,True), "ras":(64,False), "rasf":(64,True)}
 LIMITED = {33,34,64}  # Flakes only. Raspberry is optional and excluded from automatic plans.
-PACK = {26,27,31,33,34,281,298,285,309,312,315,324,351,431,439,458}
+PACK = {31,33,34,298,285,309,312,315,324,351,431,439,458}
 
 
 class Command(BaseCommand):

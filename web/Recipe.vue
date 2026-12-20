@@ -41,7 +41,8 @@ function changeBerry(choice,value){
   const suffix=blue.value==='bb'&&!rasp.value?'':'/'+blue.value+(rasp.value?'/'+rasp.value:'')
   history.replaceState(null,'','#/recipe/'+props.dish.id+suffix)
 }
-const eggCount=computed(()=>format(r.value.ingredients.qe*factor.value/eggWeight))
+const eggCount=computed(()=>r.value.ingredients.qe*factor.value/eggWeight)
+const partialEgg=computed(()=>valid.value&&r.value.ingredients.fl&&Math.abs(eggCount.value-Math.round(eggCount.value))>0.001)
 async function editEggs(){
   await editWeight({id:'qe'})
   await nextTick()
@@ -164,9 +165,9 @@ function toggle(i){checked.value=checked.value.includes(i)?checked.value.filter(
     <ul class="ingredients">
       <li v-for="p in weights" :key="p.id">
         <span>{{p.name}}<template v-if="p.id==='qe'">
-          <button v-if="anchor!=='qe'" class="link editEggs" @click="editEggs">≈ {{eggCount}} шт. <Pencil/></button>
+          <button v-if="anchor!=='qe'" class="link editEggs" @click="editEggs">≈ {{format(eggCount)}} шт. <Pencil/></button>
           <label v-else class="gramEdit eggEdit"><input id="eggs" inputmode="numeric" autocomplete="off" type="number" step="1" min="1" max="99999" aria-label="Количество перепелиных яиц" :value="valid?Math.round(number(amount)/eggWeight*100)/100:''" @input="enterEggs($event.target.value)" @keydown.enter="$event.target.blur()" @keydown.esc="reset"> шт.</label>
-          <small class="eggEquivalent"><span class="printWeight">≈ {{eggCount}} шт. · </span>Вес без скорлупы, около {{eggWeight}} г за штуку</small>
+          <small class="eggEquivalent"><span class="printWeight">≈ {{format(eggCount)}} шт. · </span>Вес без скорлупы, около {{eggWeight}} г за штуку.<template v-if="partialEgg"> Размешайте яйца вилкой и отмерьте нужный вес.</template></small>
         </template></span><i></i>
         <label v-if="anchor===p.id" class="gramEdit"><input id="grams" v-model="amount" :aria-label="'Количество — '+p.name" :aria-invalid="!valid" type="text" inputmode="decimal" maxlength="10" @keydown.enter="$event.target.blur()" @keydown.esc="reset">{{p.id==='w'?'мл':'г'}}</label>
         <button v-else class="weight" :aria-label="'Пересчитать по весу — '+p.name" @click="editWeight(p)"><strong>{{valid?p.grams:'—'}} {{p.id==='w'?'мл':'г'}}</strong><Pencil/></button>

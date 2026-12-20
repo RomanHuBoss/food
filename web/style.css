@@ -485,6 +485,8 @@ label.check{display:flex;gap:10px;align-items:flex-start;font-weight:590;cursor:
 .reviews .muted{color:var(--muted)}
 .reviews textarea{resize:vertical}
 @media(max-width:500px){
+  .productTools{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+  .productTools .search,.productTools select{width:100%;min-width:0}
   .macroFields{grid-template-columns:1fr 1fr}
   .ingredients li{gap:5px;font-size:14px}
   .reviews .row button{padding-inline:13px;font-size:13px}
@@ -532,4 +534,15 @@ label.check{display:flex;gap:10px;align-items:flex-start;font-weight:590;cursor:
   .nutrition small,.nutrition .smallType,.eyebrow{font-size:9pt}
   .nutrients{display:grid;grid-template-columns:1fr 1fr;margin:3mm 0;font-size:9pt}
   .nutrients b{font-size:12pt}
+  /* Keep the allergy notice, frozen berry instructions and nutrition together. */
+  .recipePage:has(.ingredientNotice):has(.berryDetails) .recipeHead img{width:28mm;height:28mm}
+  .recipePage:has(.ingredientNotice):has(.berryDetails) .recipeHead h1{font-size:25pt;margin:1mm 0}
+  .recipePage:has(.ingredientNotice):has(.berryDetails) .ribbon{padding:2mm 0}
+  .ingredientNotice~.berryBox:has(.berryDetails)~.recipeBody{margin:3mm 0}
+  .berryBox:has(.berryDetails)~.recipeBody .ingredients li{line-height:1.35;margin:1.4mm 0}
+  .berryBox:has(.berryDetails)~.recipeBody .nutrients{grid-template-columns:repeat(4,auto);gap:3px;font-size:8pt;margin:2mm 0}
+  .berryBox:has(.berryDetails)~.recipeBody .scaledHint{margin:1mm 0}
+  .berryBox:has(.berryDetails)~.recipeBody .instructions ol{margin:2mm 0}
+  .berryBox:has(.berryDetails)~.recipeBody .instructions li{line-height:1.27;margin-bottom:1.6mm}
+  .berryBox:has(.berryDetails)~.recipeBody .tip,.berryBox:has(.berryDetails)~.safety{padding:2mm 0;line-height:1.3}
 }
