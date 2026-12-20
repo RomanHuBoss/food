@@ -43,6 +43,7 @@ function storePackage(form){
   <label class="search"><Search/><input placeholder="Найти ингредиент" v-model="search"></label>
   <div class="pick"><label v-for="p in choices" :key="p.id" class="check"><input type="checkbox" v-model="draft.items" :value="p.id">{{p.name}}{{p.id.startsWith('ras')?' · с осторожностью':''}}</label><small v-if="!choices.length">Ничего не найдено</small></div>
   <label class="check"><input type="checkbox" v-model="draft.quick">До 30 минут</label>
+  <label class="check"><input type="checkbox" v-model="draft.microwave">Яблоки в СВЧ</label>
   <label class="check"><input type="checkbox" v-model="draft.ready">Только доступные для меню</label>
   <label>Сортировка<select v-model="draft.sort"><option value="default">По умолчанию</option><option value="time">Сначала быстрые</option><option value="kcal">Меньше калорий</option><option value="rating">Выше рейтинг</option></select></label>
   <div class="between"><button type="button" @click="clear();close()">Сбросить всё</button><button class="solid">Применить {{draft.items.length?'· '+draft.items.length:''}} <Check/></button></div>

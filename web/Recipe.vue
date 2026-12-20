@@ -1,14 +1,16 @@
 <script setup>
 import {computed,ref,nextTick} from 'vue'
 import Reviews from './Reviews.vue'
-import {Pencil,RotateCcw,Snowflake} from '@lucide/vue'
-import {berryVariant} from './berries'
+import BunFold from './BunFold.vue'
+import {Pencil,RotateCcw,Snowflake,Microwave,Heater} from '@lucide/vue'
+import {recipeVariant,recipeLink} from './variants'
 import {ArrowLeft,Printer,Heart,Star,UsersRound,Clock3,Flame,Minus,Plus,ScanLine,Info,Check,Timer,ChefHat} from '@lucide/vue'
 import {db,products,go,fav,photo,round,rate,units,safeTemp,eggWeight,openPackage,load,toast,ui} from './store'
 const props=defineProps({dish:Object})
 const blue=ref(['bbf','bbh'].includes(ui.blue)?ui.blue:'bb')
 const rasp=ref(['ras','rasf','rash'].includes(ui.rasp)?ui.rasp:'')
-const r=computed(()=>berryVariant(props.dish,blue.value,rasp.value))
+const microwave=ref(!!(props.dish.microwave&&ui.microwave))
+const r=computed(()=>recipeVariant(props.dish,blue.value,rasp.value,microwave.value))
 const frozenBlue=computed(()=>blue.value!=='bb')
 const frozenRasp=computed(()=>['rasf','rash'].includes(rasp.value))
 const frozen=computed(()=>frozenBlue.value||frozenRasp.value)
@@ -37,9 +39,16 @@ function changeBerry(choice,value){
     anchor.value=anchor.value.startsWith('ras')&&rasp.value?(rasp.value==='rasf'?'rasf':'ras'):(blue.value==='bbf'?'bbf':'bb')
     amount.value=String(Math.round(keep*r.value.ingredients[anchor.value]*1000)/1000).replace('.',',')
   }
+  updateVariant()
+}
+function chooseMethod(value){
+  if(microwave.value===value)return
+  microwave.value=value
+  updateVariant()
+}
+function updateVariant(){
   checked.value=[]
-  const suffix=blue.value==='bb'&&!rasp.value?'':'/'+blue.value+(rasp.value?'/'+rasp.value:'')
-  history.replaceState(null,'','#/recipe/'+props.dish.id+suffix)
+  history.replaceState(null,'',recipeLink(r.value))
 }
 const eggCount=computed(()=>r.value.ingredients.qe*factor.value/eggWeight)
 const partialEgg=computed(()=>valid.value&&r.value.ingredients.fl&&Math.abs(eggCount.value-Math.round(eggCount.value))>0.001)
@@ -82,7 +91,7 @@ async function printRecipe(){
 function toggle(i){checked.value=checked.value.includes(i)?checked.value.filter(v=>v!==i):[...checked.value,i]}
 </script>
 <template>
-<div class="recipePage" :class="{blocked:r.missing.length||!valid}">
+<div class="recipePage" :class="{blocked:r.missing.length||!valid, densePrint:weights.length>=10||r.ingredients.yeast}">
 <div class="crumb"><button @click="back"><ArrowLeft/>{{ui.origin==='planner'?'К меню':ui.origin==='favorites'?'В избранное':'К рецептам'}}</button>
   <div class="row"><button class="outline" aria-label="Сохранить рецепт" :aria-pressed="db.favorites.includes(r.id)" @click="fav(r.id)"><Heart/><span>{{db.favorites.includes(r.id)?'В избранном':'В избранное'}}</span></button>
     <button class="solid" @click="printRecipe" :disabled="!!r.missing.length||!valid" title="Чёрно-белая печать"><Printer/>Печать</button></div>
@@ -106,6 +115,26 @@ function toggle(i){checked.value=checked.value.includes(i)?checked.value.filter(
   <p v-if="r.ingredients.qe"><b>Только перепелиные яйца в скорлупе.</b> При аллергии на куриное яйцо возможна перекрёстная реакция. Давайте ребёнку только при подтверждённой переносимости перепелиных яиц.</p>
   <p v-if="r.ingredients.fl"><b>Мука Garnec «Универсальная без глютена».</b> В смеси есть рисовая мука и тапиоковый крахмал. Семейное исключение действует только для этой смеси.</p>
 </aside>
+<section v-if="dish.microwave" class="appleMethod" aria-label="Как запечь яблоки">
+  <div class="methodBar">
+    <h3>Как запечь яблоки</h3>
+    <div class="seg">
+      <button :aria-pressed="!microwave" :class="{chosen:!microwave}" @click="chooseMethod(false)"><Heater/>Духовка</button>
+      <button :aria-pressed="microwave" :class="{chosen:microwave}" @click="chooseMethod(true)"><Microwave/>СВЧ</button>
+    </div>
+    <small aria-live="polite">В СВЧ примерно на {{dish.minutes-dish.microwave.minutes}} мин быстрее</small>
+  </div>
+  <div v-if="microwave" class="microwaveHelp">
+    <b>СВЧ · {{dish.microwave.whole?'целые яблоки':'яблоки кусочками'}}</b>
+    <p v-if="dish.microwave.whole">Удалите сердцевины и снимите полоску кожуры шириной 2–3 см по окружности. При 700–800 Вт начните с 3 минут для одного среднего яблока или 5 минут для двух. Готовьте партиями по 1–2 плода.</p>
+    <p>Используйте посуду для СВЧ без металла, накройте с зазором для пара. Дайте постоять 2 минуты. Откройте от себя. Если вилка входит с трудом, догревайте по 30 секунд до полной мягкости. Проверьте температуру внутри перед подачей.</p>
+  </div>
+</section>
+<div v-if="r.id===172||r.id===173" class="velvetLink">
+  <p v-if="r.id===172">Светлый бисквит, розовая пропитка из варёной свёклы и кефира, сливочный крем и крошка с молочным шоколадом. Отдельный какао-порошок не нужен.</p>
+  <p v-else>В этой версии три шоколадных коржа и крем из творожного сыра. Варёная свёкла даст бордовый оттенок. Яркость зависит от сорта.</p>
+  <a class="link" :href="r.id===172?'#/recipe/173':'#/recipe/172'">{{r.id===172?'Вариант с какао и крем-чизом':'Вариант со сливками и Dr.Korner'}}</a>
+</div>
 <section v-if="dish.berries" class="berryBox" aria-label="Варианты с ягодами">
   <div class="berryChoices">
     <div><h3>Свежие или замороженные?</h3><small>Выберите ягоды, чтобы обновить шаги и расчёт.</small></div>
@@ -168,7 +197,11 @@ function toggle(i){checked.value=checked.value.includes(i)?checked.value.filter(
           <button v-if="anchor!=='qe'" class="link editEggs" @click="editEggs">≈ {{format(eggCount)}} шт. <Pencil/></button>
           <label v-else class="gramEdit eggEdit"><input id="eggs" inputmode="numeric" autocomplete="off" type="number" step="1" min="1" max="99999" aria-label="Количество перепелиных яиц" :value="valid?Math.round(number(amount)/eggWeight*100)/100:''" @input="enterEggs($event.target.value)" @keydown.enter="$event.target.blur()" @keydown.esc="reset"> шт.</label>
           <small class="eggEquivalent"><span class="printWeight">≈ {{format(eggCount)}} шт. · </span>Вес без скорлупы, около {{eggWeight}} г за штуку.<template v-if="partialEgg"> Размешайте яйца вилкой и отмерьте нужный вес.</template></small>
-        </template></span><i></i>
+        </template>
+        <small v-if="valid&&r.ingredients.yeast&&p.id==='cream'" class="eggEquivalent">В тесто {{format(r.ingredients.cream*2/3*factor)}} г, для слоёв {{format(r.ingredients.cream/3*factor)}} г</small>
+        <small v-if="valid&&r.ingredients.yeast&&p.id==='sug'" class="eggEquivalent">В тесто и для посыпки по {{format(r.ingredients.sug/2*factor)}} г</small>
+        <small v-if="valid&&(r.id===172||r.id===173)&&p.id==='sug'" class="eggEquivalent">В бисквит {{format(r.ingredients.sug*4/5*factor)}} г, в пропитку {{format(r.ingredients.sug/5*factor)}} г</small>
+        </span><i></i>
         <label v-if="anchor===p.id" class="gramEdit"><input id="grams" v-model="amount" :aria-label="'Количество — '+p.name" :aria-invalid="!valid" type="text" inputmode="decimal" maxlength="10" @keydown.enter="$event.target.blur()" @keydown.esc="reset">{{p.id==='w'?'мл':'г'}}</label>
         <button v-else class="weight" :aria-label="'Пересчитать по весу — '+p.name" @click="editWeight(p)"><strong>{{valid?p.grams:'—'}} {{p.id==='w'?'мл':'г'}}</strong><Pencil/></button>
         <strong class="printWeight">{{valid?p.grams:'—'}} {{p.id==='w'?'мл':'г'}}</strong>
@@ -188,8 +221,8 @@ function toggle(i){checked.value=checked.value.includes(i)?checked.value.filter(
     <p v-if="frozen" class="scaledHint">Сначала подготовьте замороженные ягоды по инструкции выше.</p>
     <p v-if="factor!==1" class="scaledHint">Время указано для исходного объёма. Сохраняйте толщину слоя и размер кусочков. При необходимости готовьте в несколько заходов.</p>
     <ol><li v-for="(s,i) in r.steps" :key="i" :class="{done:checked.includes(i)}">
-    <button @click="toggle(i)" :aria-pressed="checked.includes(i)" :aria-label="'Шаг '+(i+1)"><Check v-if="checked.includes(i)"/><span v-else>{{i+1}}</span></button><span>{{s}}</span></li></ol>
-    <div v-if="r.ingredients.cream" class="tip"><Info/>Сливки жирностью 35–36% и венчики заранее охладите. Взбивайте на средней скорости. Когда след от венчика держит форму, остановитесь. Перед нанесением крема дайте основе полностью остыть. Храните десерт в холодильнике.</div>
+    <button @click="toggle(i)" :aria-pressed="checked.includes(i)" :aria-label="'Шаг '+(i+1)"><Check v-if="checked.includes(i)"/><span v-else>{{i+1}}</span></button><span>{{s}}<BunFold v-if="r.id===171&&i===3"/></span></li></ol>
+    <div v-if="r.ingredients.cream&&![171,174].includes(r.id)" class="tip"><Info/>Сливки жирностью 35–36% и венчики заранее охладите. Взбивайте на средней скорости. Когда след от венчика держит форму, остановитесь. Перед нанесением крема дайте основе полностью остыть. Храните десерт в холодильнике.</div>
     <div v-if="safeTemp(r)" class="tip"><Info/>{{safeTemp(r)}}</div>
     <div v-if="r.category==='Салаты'" class="tip"><Info/>Для ребёнка начните с четверти порции, примерно {{Math.round(perPlate[0]/4)}} ккал в дополнение к горячему.</div>
   </section>
@@ -197,6 +230,7 @@ function toggle(i){checked.value=checked.value.includes(i)?checked.value.filter(
 <div class="safety">
   <p><b>Перед приготовлением.</b> Исключите даже следы куриных яиц и глютена. Используйте чистую посуду. Берите свежие цельные овощи, фрукты, зелень, мясо и рыбу без добавок и упаковки. Вымойте свежие овощи, фрукты, ягоды и зелень. Фарш делайте дома. Указан вес съедобной части.</p>
   <p v-if="r.berries"><a href="#/info">Рекомендации по обработке замороженных ягод</a></p>
+  <p v-if="r.ingredients.yeast">Семейное исключение действует только для сухих безглютеновых дрожжей «Парфэ Декор». Прессованные дрожжи исключены.</p>
   <p v-if="r.ingredients.crumb">Семейное исключение действует только для рисовых хлебцев Dr.Korner с молочным шоколадом.</p>
   <p v-for="p in packed" :key="p.id"><button @click="openPackage(p.id)">{{p.name}}</button> · {{db.labels[p.id]?db.labels[p.id].maker+' — '+db.labels[p.id].product+', партия '+db.labels[p.id].lot+', до '+db.labels[p.id].expires:'упаковка не проверена'}}</p>
   <a href="#/info">Правила проверки упаковок и расчёта калорий</a>

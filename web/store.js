@@ -2,7 +2,7 @@ import {reactive, computed, ref} from 'vue'
 
 export const db = reactive({recipes:[],products:[],favorites:[],pantry:[],ratings:{},labels:{},profiles:[],plans:{},moderator:false,pendingReviews:0,user:null})
 export const ui = reactive({page:'home',id:null,modal:'',notice:'',error:'',ready:false,sections:'recipes',packageId:null})
-export const filters = reactive({category:'Все',kind:'Все виды',search:'',items:[],mode:'all',quick:false,ready:false,sort:'default'})
+export const filters = reactive({category:'Все',kind:'Все виды',search:'',items:[],mode:'all',quick:false,ready:false,microwave:false,sort:'default'})
 export const products = computed(()=>Object.fromEntries(db.products.map(p=>[p.id,p])))
 export const recipes = computed(()=>Object.fromEntries(db.recipes.map(r=>[r.id,r])))
 export const pageSize=ref(12)
@@ -11,7 +11,7 @@ export const round=n=>Math.round(n*10)/10
 export const units=(n,forms=['рецепт','рецепта','рецептов'])=>forms[(n%100>=11 && n%100<=14)?2:n%10===1?0:[2,3,4].includes(n%10)?1:2]
 export const norm=s=>s.toLowerCase().replaceAll('ё','е').replace(/пат[ие]с+ьер/g,'патисьер').replace(/dr\.?\s*k[oö]rner|доктор корнер/g,'drkorner').trim()
 export const categoryName=p=>['bf','bm'].includes(p.id)?'Говядина':['leg','ch','ct'].includes(p.id)?'курица мясо птица':p.id==='tu'?'индейка мясо птица':p.id==='ra'?'кролик мясо':p.category
-const aliases={qe:'яйца перепелиные перепелиных яиц яйцо перепелиное с перепелиными яйцами',fl:'гарнец универсальная мука garnec мука гарнец'}
+const aliases={yeast:'дрожжи парфэ декор сухие быстродействующие хлебопекарные дрожжи парфе декор на дрожжах дрожжевые дрожжевое',cheese:'крем чиз крем-чиз сливочный сыр',qe:'яйца перепелиные перепелиных яиц яйцо перепелиное с перепелиными яйцами',fl:'гарнец универсальная мука garnec мука гарнец'}
 export const matches=(p,q)=>norm(p.name+' '+(aliases[p.id]||'')+' '+categoryName(p)+' '+(p.id==='zu'?'кабачок':p.id==='crumb'?'печенье хлебцы корнер':p.id.startsWith('ras')?'малиной малину '+(p.id==='rasf'?'замороженная малина':''):p.id==='bbf'?'замороженная голубика':'')).includes(norm(q))
 export function go(path='home'){
   const dest='#/'+path
@@ -20,25 +20,29 @@ export function go(path='home'){
 }
 let prev=0
 export function route(){
-  const [page,id,blue,rasp]=location.hash.replace(/^#\/?/,'').split('/')
+  const parts=location.hash.replace(/^#\/?/,'').split('/')
+  const microwave=parts[0]==='recipe'&&parts.at(-1)==='mw'
+  if(microwave)parts.pop()
+  const [page,id,blue,rasp]=parts
   const next=['home','recipe','favorites','planner','products','info','moderation'].includes(page)?page:'home'
   const back=ui.page==='recipe' && next===ui.origin && location.hash===ui.originHash
-  const collection=['baking','quail','garnec','omelets'].includes(page)&&!back
+  const collection=['baking','quail','garnec','omelets','apples'].includes(page)&&!back
   if(collection){
     clear()
     if(page==='baking')filters.category='Выпечка'
+    else if(page==='apples')filters.microwave=true
     else if(page==='omelets'){filters.category='Завтраки';filters.kind='Омлеты'}
     else filters.items=[page==='quail'?'qe':'fl']
   }
   if(next==='recipe' && ui.page!=='recipe' && ui.routed){prev=window.scrollY;ui.origin=ui.page;ui.originHash=ui.currentHash}
   ui.routed=true
-  Object.assign(ui,{page:next,id:Number(id),blue,rasp,currentHash:location.hash,modal:''})
+  Object.assign(ui,{page:next,id:Number(id),blue,rasp,microwave,currentHash:location.hash,modal:''})
   const title=recipes.value[id]?.name||({home:'Рецепты',products:'Продукты',planner:'Меню на день',favorites:'Избранное',info:'О продуктах',moderation:'Модерация отзывов'})[next]
   document.title=(title||'Рецепты')+' · Семейный стол'
   requestAnimationFrame(()=>collection?document.getElementById('list')?.scrollIntoView():window.scrollTo(0,back?prev:0))
 }
 export function clear(){
-  Object.assign(filters,{category:'Все',kind:'Все виды',search:'',items:[],mode:'all',quick:false,ready:false,sort:'default'})
+  Object.assign(filters,{category:'Все',kind:'Все виды',search:'',items:[],mode:'all',quick:false,ready:false,microwave:false,sort:'default'})
 }
 export function resetHome(){
   clear()

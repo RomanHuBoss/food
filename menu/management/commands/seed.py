@@ -12,7 +12,7 @@ WHOLE = {19,20,21,22,24,35,36,37,44,45,50,51,52,53,60,62,74,79,82,85,
          204,209,246,414,419,472}
 BERRIES = {"bb":(62,False), "bbf":(62,True), "ras":(64,False), "rasf":(64,True)}
 LIMITED = {33,34,64}  # Flakes only. Raspberry is optional and excluded from automatic plans.
-PACK = {31,33,34,298,285,309,312,315,324,351,431,439,458}
+PACK = {31,33,34,285,298,302,309,312,315,324,351,431,439,458}
 
 
 class Command(BaseCommand):
@@ -50,12 +50,16 @@ class Command(BaseCommand):
             ids.add(key)
             Ingredient.objects.update_or_create(id=key, defaults=item)
         berries = json.loads((folder/"berries.json").read_text(encoding="utf-8"))
+        apples = json.loads((folder/"apples.json").read_text(encoding="utf-8"))
         lines = (folder/"meals.txt").read_text(encoding="utf-8").splitlines()
         for index, line in enumerate((l for l in lines if l and not l.startswith("#")), 1):
             category, name, times, weights, *steps = line.split("|")
             category, _, kind = category.partition("/")
             minutes, active, pieces = map(int, (times+" 0").split()[:3])
-            if not (0 < active <= minutes <= 60 and active <= 20 and len(steps) >= 3):
+            # Yeasted dough also needs a hands-off rise. Keep the same active time limit.
+            needs_rise = any(re.fullmatch(r"yeast[1-9][0-9]*", part) for part in weights.split())
+            max_minutes = 90 if category == "Выпечка" and needs_rise else 60
+            if not (0 < active <= minutes <= max_minutes and active <= 20 and len(steps) >= 3):
                 raise CommandError(name)
             meal, _ = Recipe.objects.update_or_create(id=index, defaults=dict(
                 name=name, category=category, kind=kind, pieces=pieces, minutes=minutes, active=active, steps=steps))
@@ -74,7 +78,18 @@ class Command(BaseCommand):
                 if (not guide.get("finish") or guide.get("raspberry", 0) <= 0 or
                         not replacements or any(not 1 <= int(i) <= len(steps) for i in replacements)):
                     raise CommandError("Проверьте варианты с ягодами для " + name)
+            method = apples.pop(str(index), None)
+            if method is not None:
+                if (not any(part.ingredient_id == "ap" for part in parts)
+                        or not 0 < method["active"] <= method["minutes"] <= minutes
+                        or method["active"] > 20 or len(method["steps"]) < 3
+                        or not isinstance(method["whole"], bool)
+                        or bool(method.get("frozen")) != any(p.ingredient_id == "bb" for p in parts)
+                        or any(not 1 <= int(i) <= len(method["steps"]) for i in method.get("frozen", {}))):
+                    raise CommandError("Проверьте приготовление яблок в СВЧ для " + name)
             Portion.objects.bulk_create(parts)
+        if apples:
+            raise CommandError("Проверьте номера рецептов с яблоками для СВЧ.")
         if berries:
             raise CommandError("Есть подсказки для рецептов без голубики.")
         if Recipe.objects.count() != index or Ingredient.objects.count() != len(ids):

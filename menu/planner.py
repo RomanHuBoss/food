@@ -7,6 +7,7 @@ from django.utils.timezone import localdate
 from .models import Recipe, Portion, Package
 
 BERRIES = json.loads((settings.BASE_DIR / "data" / "berries.json").read_text(encoding="utf-8"))
+APPLE_METHODS = json.loads((settings.BASE_DIR / "data" / "apples.json").read_text(encoding="utf-8"))
 
 PROFILES = [
     ("Ребёнок 1", 1400, 1500), ("Ребёнок 2", 1400, 1500),
@@ -41,6 +42,8 @@ def dishes(user):
             rating=round(meal.score or 0, 1), votes=meal.votes)
         if str(meal.pk) in BERRIES and "bb" in result[meal.pk]["ingredients"]:
             result[meal.pk]["berries"] = BERRIES[str(meal.pk)]
+        if str(meal.pk) in APPLE_METHODS and "ap" in result[meal.pk]["ingredients"]:
+            result[meal.pk]["microwave"] = APPLE_METHODS[str(meal.pk)]
     return result, confirmed
 
 
@@ -110,7 +113,8 @@ def _build(catalog, profile, low, high, salad, quick, fixed=None):
     for i, (time, categories, share) in enumerate(slots):
         options = [d for d in catalog.values() if d["category"] in categories and d["id"] not in used
                    and not d["missing"] and (not quick or d["minutes"] <= 30)
-                   and (fixed is None or d["id"] == fixed[i])]
+                   # Keep added yeast an occasional, deliberate choice in the snack slot.
+                   and (d["id"] == fixed[i] if fixed is not None else "yeast" not in d["ingredients"])]
         if not options:
             raise ValueError("Блюдо недоступно. Проверьте упаковки или измените фильтр времени.")
         # Prefer recipes near a regular serving, varying among the best fits.

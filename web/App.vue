@@ -40,7 +40,7 @@ function up(){window.scrollTo({top:0,behavior:'smooth'})}
   <div v-if="ui.error" class="empty"><h2>Не удалось открыть каталог</h2><p>{{ui.error}}</p><button class="solid" @click="start">Обновить</button></div>
   <div v-else-if="!ui.ready" class="empty"><LoaderCircle class="spin"/> Загружаем рецепты…</div>
   <Catalog v-else-if="ui.page==='home'||ui.page==='favorites'" :key="ui.page"/>
-  <Recipe v-else-if="ui.page==='recipe'&&recipes[ui.id]" :key="[ui.id,ui.blue,ui.rasp].join('/')" :dish="recipes[ui.id]"/>
+  <Recipe v-else-if="ui.page==='recipe'&&recipes[ui.id]" :key="[ui.id,ui.blue,ui.rasp,ui.microwave].join('/')" :dish="recipes[ui.id]"/>
   <Planner v-else-if="ui.page==='planner'"/>
   <Products v-else-if="ui.page==='products'"/>
   <Reviews v-else-if="ui.page==='moderation'" queue/>

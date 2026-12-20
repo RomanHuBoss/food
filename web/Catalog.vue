@@ -3,13 +3,13 @@ import {computed,ref,watch} from 'vue'
 import {ArrowRight,ChevronLeft,ChevronRight,Clock3,Flame,UsersRound,Heart,SlidersHorizontal,Search,LayoutGrid,Soup,CookingPot,Salad,CakeSlice,Coffee,Utensils,Carrot,Cherry,X,Star,ScanLine,ArrowDown,BookHeart,Croissant} from '@lucide/vue'
 import {db,ui,recipes,products,filters as f,photo,units,fav,clear,go,auth,pageSize,matches,norm} from './store'
 import Products from './Products.vue'
-import {berryVariant} from './berries'
+import {recipeVariant,recipeLink} from './variants'
 const groups=[['Все',LayoutGrid],['Завтраки',Coffee],['Супы',Soup],['Горячее',CookingPot],['Каши',Utensils],['Гарниры',Carrot],['Салаты',Salad],['Закуски',Cherry],['Десерты',CakeSlice],['Выпечка',Croissant]]
-const special={'С перепелиными яйцами':'qe','На муке Garnec':'fl','Со сливками':'cream','С Dr.Korner':'crumb'}
+const special={'На дрожжах':'yeast','С перепелиными яйцами':'qe','На муке Garnec':'fl','Со сливками':'cream','С Dr.Korner':'crumb'}
 const kinds={
   Завтраки:['Все виды','Омлеты','С перепелиными яйцами','На муке Garnec'],
   Десерты:['Все виды','Кремы','С Dr.Korner'],
-  Выпечка:['Все виды','С перепелиными яйцами','На муке Garnec','Сочники','Тарты','Торты','Печенье','Оладьи','Блины','Пончики','Вафли','Запеканки','Со сливками','Булочки и кексы']
+  Выпечка:['Все виды','С перепелиными яйцами','На муке Garnec','На дрожжах','Без добавления дрожжей','Сочники','Тарты','Торты','Печенье','Оладьи','Блины','Пончики','Вафли','Запеканки','Со сливками','Булочки и кексы']
 }
 function choose(name){
   f.category=name;f.kind='Все виды'
@@ -29,19 +29,25 @@ const sorted=computed(()=>{
   const blue=f.items.includes('bbf')||(frozen&&!search.includes('малин'))?'bbf':'bb'
   const rasp=f.items.includes('rasf')||(frozen&&search.includes('малин'))?'rasf':
     f.items.includes('ras')||search.includes('малин')?'ras':''
-  const list=db.recipes.map(r=>favorites?r:berryVariant(r,blue,rasp)).filter(r=>{
+  const microwave=f.microwave||['свч','микроволновка','яблоки в свч'].includes(search)
+  const list=db.recipes.filter(r=>favorites||!microwave||r.microwave)
+    .map(r=>favorites?r:recipeVariant(r,blue,rasp,microwave)).filter(r=>{
     if(favorites)return db.favorites.includes(r.id)
     if(f.category!=='Все'&&r.category!==f.category||f.quick&&r.minutes>30||f.ready&&r.missing.length)return false
     const keys=Object.keys(r.ingredients)
-    if(f.kind!=='Все виды' && (special[f.kind]?!keys.includes(special[f.kind]):r.kind!==f.kind))return false
-    if(f.search&&!norm(r.name+' '+r.category+' '+(r.kind||'')).includes(norm(f.search))&&!keys.some(k=>matches(products.value[k],f.search)))return false
+    if(f.kind==='Без добавления дрожжей'){
+      if(keys.includes('yeast'))return false
+    }else if(f.kind!=='Все виды' && (special[f.kind]?!keys.includes(special[f.kind]):r.kind!==f.kind))return false
+    const terms=[r.name,r.category,r.kind||'',r.inMicrowave?'яблоки в свч микроволновка':'']
+    if(search&&!norm(terms.join(' ')).includes(search)&&!keys.some(k=>matches(products.value[k],search)))return false
     return !f.items.length||f.items[f.mode==='all'?'every':'some'](k=>keys.includes(k))
   })
   if(favorites)return list
   const compare={time:(a,b)=>a.minutes-b.minutes,kcal:(a,b)=>a.values[0]-b.values[0],rating:(a,b)=>b.rating-a.rating}
-  return list.sort(compare[f.sort]||((a,b)=>a.id-b.id))
+  const byDefault=(a,b)=>microwave?Number(b.microwave.whole)-Number(a.microwave.whole)||a.id-b.id:a.id-b.id
+  return list.sort(compare[f.sort]||byDefault)
 })
-const extra=computed(()=>f.items.length+Number(f.quick)+Number(f.ready)+Number(f.sort!=='default'))
+const extra=computed(()=>f.items.length+Number(f.microwave)+Number(f.quick)+Number(f.ready)+Number(f.sort!=='default'))
 watch(f,()=>pageSize.value=12)
 function change(i){slide.value=(slide.value+i+slides.length)%slides.length}
 </script>
@@ -83,6 +89,7 @@ function change(i){slide.value=(slide.value+i+slides.length)%slides.length}
   <div v-if="extra" class="facets">
     <strong v-if="f.items.length>1">{{f.mode==='all'?'Все из списка':'Любой из списка'}}</strong>
     <button v-for="id in f.items" @click="f.items=f.items.filter(k=>k!==id)">{{products[id].name}} <X/></button>
+    <button v-if="f.microwave" @click="f.microwave=false">Яблоки в СВЧ <X/></button>
     <button v-if="f.quick" @click="f.quick=false">До 30 минут <X/></button>
     <button v-if="f.ready" @click="f.ready=false">Доступны для меню <X/></button>
     <button v-if="f.sort!=='default'" @click="f.sort='default'">{{ {time:'Сначала быстрые',rating:'По рейтингу',kcal:'По калориям'}[f.sort] }} <X/></button>
@@ -92,14 +99,15 @@ function change(i){slide.value=(slide.value+i+slides.length)%slides.length}
 <Products v-if="favorites&&ui.sections==='products'" favorites/>
 <div v-else-if="sorted.length" class="cards">
   <article class="card" v-for="r in sorted.slice(0,favorites?Infinity:pageSize)" :key="r.id">
-    <a :href="'#/recipe/'+r.id+(r.blue?'/'+r.blue+(r.rasp?'/'+r.rasp:''):'')">
+    <a :href="recipeLink(r)">
       <div class="pic"><img :src="photo(r.id)" :alt="r.name" :loading="r.id<5?'eager':'lazy'">
         <span v-if="r.missing.length" class="checkTag"><ScanLine/>Проверить упаковки</span>
       </div>
       <div class="cardText">
         <div class="smallType">{{r.kind||r.category}}<span v-if="r.votes" class="score"><Star/>{{r.rating.toFixed(1)}} · {{r.votes}}</span></div>
         <h3>{{r.name}}</h3>
-        <small v-if="r.ingredients.qe" class="withEggs">Перепелиные яйца</small>
+        <small v-if="r.ingredients.qe" class="withEggs">Перепелиные яйца<template v-if="r.ingredients.yeast"> · на дрожжах</template></small>
+        <small v-if="r.inMicrowave" class="withEggs">{{r.microwave.whole?'Яблоки целиком':'Яблоки кусочками'}} · СВЧ</small>
         <small v-if="r.rasp" class="berryCaution">С малиной · с осторожностью</small>
         <small v-else-if="r.blue==='bbf'">С замороженной голубикой</small>
         <div class="meta"><span><Clock3/>{{r.minutes}} мин</span><span><Flame/>{{Math.round(r.values[0]/4)}} ккал</span></div>

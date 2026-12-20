@@ -1,8 +1,23 @@
 import {db,products} from './store'
 
+// Method selection changes timing and instructions only. Apply berry choices afterwards.
+export function recipeVariant(dish,blue='bb',rasp='',microwave=false){
+  if(microwave && dish.microwave){
+    const {steps,minutes,active,frozen}=dish.microwave
+    dish={...dish,steps,minutes,active,inMicrowave:true,
+      berries:dish.berries?{...dish.berries,overrides:frozen}:undefined}
+  }
+  return berryVariant(dish,blue,rasp)
+}
+
+export function recipeLink(dish){
+  const suffix=dish.blue&& (dish.blue!=='bb'||dish.rasp)?'/'+dish.blue+(dish.rasp?'/'+dish.rasp:''):''
+  return '#/recipe/'+dish.id+suffix+(dish.inMicrowave?'/mw':'')
+}
+
 // Keep the original recipe intact. Home-frozen berries use the original fresh fruit
 // mass and nutrients. Store-bought berries get their own label and nutrition data.
-export function berryVariant(dish,blue='bb',rasp=''){
+function berryVariant(dish,blue='bb',rasp=''){
   if(!dish.berries || (blue==='bb'&&!rasp))return dish
   const pack=blue==='bbf'
   const raspberry=rasp==='rash'?'ras':rasp

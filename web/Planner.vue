@@ -87,6 +87,7 @@ async function run(mode,index,event){
     <h3>Калории за день</h3>
     <div class="row"><label>От, ккал<input type="number" min="1" max="9999" step="1" v-model.number="profile.low" required></label><label>До, ккал<input type="number" min="1" max="9999" step="1" v-model.number="profile.high" required></label></div>
     <label class="check"><input type="checkbox" v-model="quick">Блюда до 30 минут</label>
+    <small v-if="!quick">Плюшки на дрожжах можно выбрать вручную, заменив блюдо на полдник.</small>
     <label class="check"><input type="checkbox" v-model="salad">Добавить {{state<2?'¼ порции салата':'небольшой салат'}}</label>
     <button class="solid" :disabled="busy"><RefreshCw v-if="current"/>{{current?'Собрать заново':'Составить меню'}}<ArrowRight v-if="!current"/></button>
     <button v-if="current" type="button" class="outline" :disabled="busy" @click="run('family')"><UsersRound/> Рассчитать на четверых</button>
