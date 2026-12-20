@@ -7,12 +7,13 @@ const query=ref(''),filter=ref('')
 const list=computed(()=>db.products.filter(p=>(!props.favorites||db.pantry.includes(p.id))&&matches(p,query.value)&&
  (!filter.value||filter.value==='exempt'&&p.exempt||filter.value==='pack'&&p.packaged||filter.value==='fresh'&&!p.packaged||filter.value==='mine'&&db.labels[p.id])))
 function useProduct(id){clear();filters.items=[id];go();setTimeout(()=>document.getElementById('list')?.scrollIntoView(),100)}
-const counts=computed(()=>Object.fromEntries(db.products.map(p=>[p.id,db.recipes.filter(r=>p.id in r.ingredients||r.berries&&['bbf','ras','rasf'].includes(p.id)).length])))
+const counts=computed(()=>Object.fromEntries(db.products.map(p=>[p.id,db.recipes.filter(r=>p.id in r.ingredients||
+  (p.id==='bbf'&&r.ingredients.bb)||(p.id==='jam'&&r.berries?.jam)||(p.id.startsWith('ras')&&r.berries?.raspberry)).length])))
 </script>
 <template>
 <template v-if="!favorites">
   <h1 class="pageTitle">Продукты</h1>
-  <p class="lead">Для молока, кефира, сметаны и сливок для взбивания подтверждение упаковки не требуется. Все исключения семьи можно посмотреть в фильтре «Семейные исключения».</p>
+  <p class="lead">Для разрешённых ягод без добавок, включая покупную заморозку, и для малинового варенья проверка упаковки не требуется. Полный список доступен в фильтре «Семейные исключения».</p>
   <a class="detailLink" href="#/info"><BookOpen/>Производители и проверка маркировки <ArrowRight/></a>
 </template>
 <div class="tools productTools"><label class="search"><Search/><input placeholder="Найти продукт" v-model="query" aria-label="Поиск продуктов"></label>

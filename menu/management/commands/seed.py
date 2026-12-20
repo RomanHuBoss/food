@@ -7,12 +7,11 @@ from menu.labels import EXEMPT
 from menu.models import Ingredient, Recipe, Portion
 
 # Explicit list of whole foods reviewed against the source. New items fail closed.
-WHOLE = {19,20,21,22,24,35,36,37,44,45,50,51,52,53,60,62,74,79,82,85,
+WHOLE = {19,20,21,22,24,35,36,37,44,45,50,51,52,53,60,74,79,82,85,
          90,99,108,111,114,115,117,118,127,128,129,132,134,153,158,161,
          204,209,246,414,419,472}
-BERRIES = {"bb":(62,False), "bbf":(62,True), "ras":(64,False), "rasf":(64,True)}
 LIMITED = {33,34,64}  # Flakes only. Raspberry is optional and excluded from automatic plans.
-PACK = {31,33,34,285,298,302,309,312,315,324,351,431,439,458}
+PACK = {31,33,34,284,285,298,302,309,312,315,324,351,431,439,458}
 
 
 class Command(BaseCommand):
@@ -39,8 +38,6 @@ class Command(BaseCommand):
             allowed = row in (PACK if item["packaged"] else WHOLE)
             if key in EXEMPT:
                 allowed = not item["packaged"] and EXEMPT[key] == (row,item["name"])
-            if row in {62,64} or key in BERRIES:
-                allowed = BERRIES.get(key) == (row, item["packaged"])
             if key in ids or not allowed:
                 raise CommandError("Проверьте допуск " + key)
             if sheet:
@@ -72,26 +69,32 @@ class Command(BaseCommand):
                 if match[1] in {"ras","rasf"}:
                     raise CommandError("Малину можно добавлять только по выбору в карточке блюда.")
                 parts.append(Portion(recipe=meal, ingredient_id=match[1], grams=int(match[2])))
-            if any(part.ingredient_id == "bb" for part in parts):
+            has_blueberries = any(part.ingredient_id == "bb" for part in parts)
+            if has_blueberries or str(index) in berries:
                 guide = berries.pop(str(index), {})
                 replacements = guide.get("overrides", {})
                 if (not guide.get("finish") or guide.get("raspberry", 0) <= 0 or
-                        not replacements or any(not 1 <= int(i) <= len(steps) for i in replacements)):
+                        bool(replacements) != has_blueberries or
+                        (not has_blueberries and not guide.get("jam")) or
+                        any(not 1 <= int(i) <= len(steps) for i in replacements)):
                     raise CommandError("Проверьте варианты с ягодами для " + name)
+                if "jam" in guide and (guide["jam"] <= 0 or not guide.get("jamFinish") or
+                                       "jam" not in ids or any(p.ingredient_id == "jam" for p in parts)):
+                    raise CommandError("Проверьте вариант с вареньем для " + name)
             method = apples.pop(str(index), None)
             if method is not None:
                 if (not any(part.ingredient_id == "ap" for part in parts)
                         or not 0 < method["active"] <= method["minutes"] <= minutes
                         or method["active"] > 20 or len(method["steps"]) < 3
                         or not isinstance(method["whole"], bool)
-                        or bool(method.get("frozen")) != any(p.ingredient_id == "bb" for p in parts)
+                        or bool(method.get("frozen")) != has_blueberries
                         or any(not 1 <= int(i) <= len(method["steps"]) for i in method.get("frozen", {}))):
                     raise CommandError("Проверьте приготовление яблок в СВЧ для " + name)
             Portion.objects.bulk_create(parts)
         if apples:
             raise CommandError("Проверьте номера рецептов с яблоками для СВЧ.")
         if berries:
-            raise CommandError("Есть подсказки для рецептов без голубики.")
+            raise CommandError("Проверьте номера рецептов с ягодами.")
         if Recipe.objects.count() != index or Ingredient.objects.count() != len(ids):
             raise CommandError("Обнаружены старые данные. Проверьте связи перед удалением.")
         self.stdout.write(f"{index} блюд, {len(ids)} продуктов")

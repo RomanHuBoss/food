@@ -7,13 +7,14 @@ import {recipeVariant,recipeLink} from './variants'
 const groups=[['Все',LayoutGrid],['Завтраки',Coffee],['Супы',Soup],['Горячее',CookingPot],['Каши',Utensils],['Гарниры',Carrot],['Салаты',Salad],['Закуски',Cherry],['Десерты',CakeSlice],['Выпечка',Croissant]]
 const special={'На дрожжах':'yeast','С перепелиными яйцами':'qe','На муке Garnec':'fl','Со сливками':'cream','С Dr.Korner':'crumb'}
 const kinds={
+  Горячее:['Все виды','В горшочках'],
   Завтраки:['Все виды','Омлеты','С перепелиными яйцами','На муке Garnec'],
-  Десерты:['Все виды','Кремы','С Dr.Korner'],
+  Десерты:['Все виды','Печёные яблоки','Кремы','С Dr.Korner'],
   Выпечка:['Все виды','С перепелиными яйцами','На муке Garnec','На дрожжах','Без добавления дрожжей','Сочники','Тарты','Торты','Печенье','Оладьи','Блины','Пончики','Вафли','Запеканки','Со сливками','Булочки и кексы']
 }
 function choose(name){
   f.category=name;f.kind='Все виды'
-  if(location.hash==='#/omelets'||(location.hash==='#/baking'&&name!=='Выпечка')){
+  if(location.hash==='#/omelets'||location.hash==='#/pots'||(location.hash==='#/baking'&&name!=='Выпечка')){
     history.replaceState(null,'','#/home')
     ui.currentHash=location.hash
   }
@@ -27,18 +28,23 @@ const sorted=computed(()=>{
   const search=norm(f.search)
   const frozen=search.includes('заморож')
   const blue=f.items.includes('bbf')||(frozen&&!search.includes('малин'))?'bbf':'bb'
+  const jam=f.items.includes('jam')||search.includes('варень')
   const rasp=f.items.includes('rasf')||(frozen&&search.includes('малин'))?'rasf':
-    f.items.includes('ras')||search.includes('малин')?'ras':''
+    f.items.includes('ras')||(!jam&&search.includes('малин'))?'ras':''
   const microwave=f.microwave||['свч','микроволновка','яблоки в свч'].includes(search)
   const list=db.recipes.filter(r=>favorites||!microwave||r.microwave)
-    .map(r=>favorites?r:recipeVariant(r,blue,rasp,microwave)).filter(r=>{
+    .map(r=>favorites?r:recipeVariant(r,blue,jam&&r.berries?.jam?'jam':rasp,microwave)).filter(r=>{
     if(favorites)return db.favorites.includes(r.id)
     if(f.category!=='Все'&&r.category!==f.category||f.quick&&r.minutes>30||f.ready&&r.missing.length)return false
     const keys=Object.keys(r.ingredients)
-    if(f.kind==='Без добавления дрожжей'){
+    if(f.kind==='Печёные яблоки'){
+      if(!r.microwave?.whole||!norm(r.name).includes('яблоки'))return false
+    }else if(f.kind==='Без добавления дрожжей'){
       if(keys.includes('yeast'))return false
     }else if(f.kind!=='Все виды' && (special[f.kind]?!keys.includes(special[f.kind]):r.kind!==f.kind))return false
-    const terms=[r.name,r.category,r.kind||'',r.inMicrowave?'яблоки в свч микроволновка':'']
+    const terms=[r.name,r.category,r.kind||'',r.inMicrowave?'яблоки в свч микроволновка':'',
+      r.kind==='В горшочках'?'горшочки горшочек в горшочке в духовке':'',
+      r.ingredients.ap&&r.ingredients.tvorog?'яблоки с творогом':'']
     if(search&&!norm(terms.join(' ')).includes(search)&&!keys.some(k=>matches(products.value[k],search)))return false
     return !f.items.length||f.items[f.mode==='all'?'every':'some'](k=>keys.includes(k))
   })
@@ -100,7 +106,7 @@ function change(i){slide.value=(slide.value+i+slides.length)%slides.length}
 <div v-else-if="sorted.length" class="cards">
   <article class="card" v-for="r in sorted.slice(0,favorites?Infinity:pageSize)" :key="r.id">
     <a :href="recipeLink(r)">
-      <div class="pic"><img :src="photo(r.id)" :alt="r.name" :loading="r.id<5?'eager':'lazy'">
+      <div class="pic"><img :src="photo(r.image||r.id)" :alt="r.name" :loading="r.id<5?'eager':'lazy'">
         <span v-if="r.missing.length" class="checkTag"><ScanLine/>Проверить упаковки</span>
       </div>
       <div class="cardText">
@@ -108,7 +114,8 @@ function change(i){slide.value=(slide.value+i+slides.length)%slides.length}
         <h3>{{r.name}}</h3>
         <small v-if="r.ingredients.qe" class="withEggs">Перепелиные яйца<template v-if="r.ingredients.yeast"> · на дрожжах</template></small>
         <small v-if="r.inMicrowave" class="withEggs">{{r.microwave.whole?'Яблоки целиком':'Яблоки кусочками'}} · СВЧ</small>
-        <small v-if="r.rasp" class="berryCaution">С малиной · с осторожностью</small>
+        <small v-if="r.rasp==='jam'" class="withEggs">С малиновым вареньем</small>
+        <small v-else-if="r.rasp" class="berryCaution">С малиной · с осторожностью</small>
         <small v-else-if="r.blue==='bbf'">С замороженной голубикой</small>
         <div class="meta"><span><Clock3/>{{r.minutes}} мин</span><span><Flame/>{{Math.round(r.values[0]/4)}} ккал</span></div>
       </div>

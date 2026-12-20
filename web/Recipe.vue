@@ -2,13 +2,16 @@
 import {computed,ref,nextTick} from 'vue'
 import Reviews from './Reviews.vue'
 import BunFold from './BunFold.vue'
-import {Pencil,RotateCcw,Snowflake,Microwave,Heater} from '@lucide/vue'
+import {Pencil,RotateCcw,Snowflake,Microwave,Heater,CookingPot} from '@lucide/vue'
 import {recipeVariant,recipeLink} from './variants'
 import {ArrowLeft,Printer,Heart,Star,UsersRound,Clock3,Flame,Minus,Plus,ScanLine,Info,Check,Timer,ChefHat} from '@lucide/vue'
 import {db,products,go,fav,photo,round,rate,units,safeTemp,eggWeight,openPackage,load,toast,ui} from './store'
 const props=defineProps({dish:Object})
-const blue=ref(['bbf','bbh'].includes(ui.blue)?ui.blue:'bb')
-const rasp=ref(['ras','rasf','rash'].includes(ui.rasp)?ui.rasp:'')
+const hasBlue=!!props.dish.ingredients.bb
+const canJam=!!props.dish.berries?.jam
+const pots=props.dish.kind==='В горшочках'
+const blue=ref(hasBlue&&['bbf','bbh'].includes(ui.blue)?ui.blue:'bb')
+const rasp=ref(props.dish.berries&&(['ras','rasf','rash'].includes(ui.rasp)||(canJam&&ui.rasp==='jam'))?ui.rasp:'')
 const microwave=ref(!!(props.dish.microwave&&ui.microwave))
 const r=computed(()=>recipeVariant(props.dish,blue.value,rasp.value,microwave.value))
 const frozenBlue=computed(()=>blue.value!=='bb')
@@ -23,6 +26,8 @@ const number=v=>Number(v.replace(',','.'))
 const valid=computed(()=>!anchor.value||(/^\d{0,6}([.,]\d{0,3})?$/.test(amount.value)&&number(amount.value)>0))
 const factor=computed(()=>anchor.value&&valid.value?number(amount.value)/r.value.ingredients[anchor.value]:count.value/4)
 const standard=computed(()=>factor.value*4)
+const potCount=computed(()=>Math.ceil(standard.value))
+const potName=computed(()=>units(potCount.value,['горшочек','горшочка','горшочков']))
 const servings=computed(()=>split.value||standard.value)
 const perPlate=computed(()=>r.value.values.map(v=>v*factor.value/servings.value))
 const unitsCount=computed(()=>servings.value%1?'порции':units(servings.value,portions))
@@ -36,7 +41,10 @@ function changeBerry(choice,value){
   if(choice==='blue')blue.value=value
   else rasp.value=value
   if(anchor.value&&!(anchor.value in r.value.ingredients)){
-    anchor.value=anchor.value.startsWith('ras')&&rasp.value?(rasp.value==='rasf'?'rasf':'ras'):(blue.value==='bbf'?'bbf':'bb')
+    const topping=rasp.value==='rash'?'ras':rasp.value
+    if(anchor.value.startsWith('ras')||anchor.value==='jam'){
+      anchor.value=topping||(hasBlue?(blue.value==='bbf'?'bbf':'bb'):'ap')
+    }else anchor.value=blue.value==='bbf'?'bbf':'bb'
     amount.value=String(Math.round(keep*r.value.ingredients[anchor.value]*1000)/1000).replace('.',',')
   }
   updateVariant()
@@ -105,7 +113,7 @@ function toggle(i){checked.value=checked.value.includes(i)?checked.value.filter(
       <span>{{r.votes?r.rating.toFixed(1)+' · '+r.votes+' '+units(r.votes,['оценка','оценки','оценок']):'Оцените рецепт'}}</span>
     </div>
   </div>
-  <img :src="photo(r.id)" :alt="r.name">
+  <img :src="photo(r.image||r.id)" :alt="r.name" :class="{filledApple:[175,176,177].includes(r.id)}">
 </section>
 <div class="ribbon">
   <span><UsersRound/>{{valid?format(servings)+' '+unitsCount:'Уточните вес'}}</span><span><Clock3/>{{r.minutes}} мин всего</span>
@@ -114,6 +122,13 @@ function toggle(i){checked.value=checked.value.includes(i)?checked.value.filter(
 <aside class="ingredientNotice" v-if="r.ingredients.qe||r.ingredients.fl">
   <p v-if="r.ingredients.qe"><b>Только перепелиные яйца в скорлупе.</b> При аллергии на куриное яйцо возможна перекрёстная реакция. Давайте ребёнку только при подтверждённой переносимости перепелиных яиц.</p>
   <p v-if="r.ingredients.fl"><b>Мука Garnec «Универсальная без глютена».</b> В смеси есть рисовая мука и тапиоковый крахмал. Семейное исключение действует только для этой смеси.</p>
+</aside>
+<aside v-if="pots" class="potGuide">
+  <div class="potTitle">
+    <b><CookingPot aria-hidden="true"/><span>Духовка · {{valid?potCount+' '+potName+' ':''}}<span class="potVolume">{{valid?'по ':''}}600–650 мл</span></span></b>
+    <a class="link" href="#/pots">Все блюда в горшочках</a>
+  </div>
+  <p>Используйте керамику с крышками для нагрева вместе с духовкой. Продукты разделите поровну, до края оставьте 2–3 см. Время считайте от включения духовки.<template v-if="safeTemp(r)"> Проверьте температуру термометром в каждом горшочке.</template> Горячую керамику ставьте на сухую подставку. Детские порции переложите на тарелки и остудите.</p>
 </aside>
 <section v-if="dish.microwave" class="appleMethod" aria-label="Как запечь яблоки">
   <div class="methodBar">
@@ -136,21 +151,23 @@ function toggle(i){checked.value=checked.value.includes(i)?checked.value.filter(
   <a class="link" :href="r.id===172?'#/recipe/173':'#/recipe/172'">{{r.id===172?'Вариант с какао и крем-чизом':'Вариант со сливками и Dr.Korner'}}</a>
 </div>
 <section v-if="dish.berries" class="berryBox" aria-label="Варианты с ягодами">
-  <div class="berryChoices">
-    <div><h3>Свежие или замороженные?</h3><small>Выберите ягоды, чтобы обновить шаги и расчёт.</small></div>
-    <label>Голубика
+  <div class="berryChoices" :class="{toppingOnly:!hasBlue}">
+    <div v-if="hasBlue"><h3>Свежие или замороженные?</h3><small>Выберите ягоды, чтобы обновить шаги и расчёт.</small></div>
+    <div v-else><h3>Что добавить к сметане?</h3><small>Варенье разрешено семьёй. Свежая и замороженная малина — с осторожностью.</small></div>
+    <label v-if="hasBlue">Голубика
       <select :value="blue" @change="changeBerry('blue',$event.target.value)">
         <option value="bb">Свежая</option>
         <option value="bbh">Заморожена дома</option>
         <option value="bbf">Замороженная из магазина</option>
       </select>
     </label>
-    <label>Малина · с осторожностью
+    <label>{{canJam?'Добавка':'Малина · с осторожностью'}}
       <select :value="rasp" @change="changeBerry('rasp',$event.target.value)">
-        <option value="">Не добавлять</option>
-        <option value="ras">Свежая</option>
-        <option value="rash">Заморожена дома</option>
-        <option value="rasf">Замороженная из магазина</option>
+        <option value="">{{canJam?'Только сметана':'Не добавлять'}}</option>
+        <option v-if="canJam" value="jam">Малиновое варенье</option>
+        <option value="ras">{{canJam?'Свежая малина':'Свежая'}}</option>
+        <option value="rash">{{canJam?'Малина домашней заморозки':'Заморожена дома'}}</option>
+        <option value="rasf">{{canJam?'Замороженная малина из магазина':'Замороженная из магазина'}}</option>
       </select>
     </label>
   </div>
@@ -161,15 +178,17 @@ function toggle(i){checked.value=checked.value.includes(i)?checked.value.filter(
         <b>Как подготовить замороженные ягоды</b>
         <p>Взвесьте ягоды без наледи<span v-if="valid"> — {{frozenBlue?format(weight(dish.ingredients.bb*factor))+' г голубики':''}}{{frozenBlue&&frozenRasp?' и ':''}}{{frozenRasp?format(weight(dish.berries.raspberry*factor))+' г малины':''}}</span>. Без разморозки переложите в сотейник. {{frozenBlue&&frozenRasp?'Готовьте каждый вид отдельно. ':''}}Прогрейте на слабом огне до появления сока. Помешивая, доведите всю массу до кипения и кипятите не менее 1 минуты. Сок сохраните.</p>
         <small v-if="homeFrozen">Для домашней заморозки берите разрешённые ягоды, замороженные без добавок.</small>
-        <small v-if="blue==='bbf'||rasp==='rasf'">Если на пачке указано более долгое время нагрева, соблюдайте его.</small>
+        <small v-if="blue==='bbf'||rasp==='rasf'">Ягоды без добавок не требуют подтверждения упаковки. Соблюдайте более длительное время нагрева, если оно указано на пачке.</small>
       </div>
     </div>
-    <p v-if="rasp" class="berryCaution"><b>Малина — по выбору.</b> {{frozenRasp?'Проваренную малину протрите через мелкое сито и остудите.':'Промойте малину, обсушите и протрите через мелкое сито.'}} Добавьте пюре только в порции тех, кому можно малину. КБЖУ указаны в среднем на порцию.</p>
+    <p v-if="rasp==='jam'"><b>Малиновое варенье</b> — домашнее или покупное.<template v-if="valid"> На одно яблоко приходится {{format(dish.berries.jam/dish.pieces)}} г.</template> Сахар добавлять не нужно.</p>
+    <p v-else-if="rasp" class="berryCaution"><b>Малина — по выбору.</b> {{frozenRasp?'Проваренную малину протрите через мелкое сито и остудите.':'Промойте малину, обсушите и протрите через мелкое сито.'}} Добавьте пюре только в порции тех, кому можно малину. КБЖУ указаны в среднем на порцию.</p>
   </div>
 </section>
 <section v-if="r.missing.length" class="warning">
   <h3><ScanLine/> До готовки проверьте упаковки</h3>
   <p>Пока нет подтверждения производителя, блюдо недоступно для меню и печати. Добавьте фото и сведения о каждой упаковке.</p>
+  <a v-if="r.missing.includes('tvorog')" class="link" :href="'#/recipe/177'+(microwave?'/mw':'')">Яблоки со сметаной и вареньем без творога</a>
   <div class="facets"><button v-for="key in r.missing" @click="openPackage(key)">{{products[key].name}} <Plus/></button></div>
 </section>
 <div class="recipeBody">
@@ -190,7 +209,8 @@ function toggle(i){checked.value=checked.value.includes(i)?checked.value.filter(
       </template>
       <button v-if="anchor||count!==4" class="link" @click="reset"><RotateCcw/> Вернуть исходный рецепт</button>
     </div>
-    <p v-if="r.pieces&&valid" class="yield">Выход {{r.pieces*factor%1?'≈':'·'}} {{format(r.pieces*factor)}} шт. по {{Math.round(r.values[0]/r.pieces)}} ккал</p>
+    <p v-if="pots&&valid" class="yield">На {{potCount}} {{potName}} · по {{Math.round(r.values[0]*factor/potCount)}} ккал</p>
+    <p v-else-if="r.pieces&&valid" class="yield">Выход {{r.pieces*factor%1?'≈':'·'}} {{format(r.pieces*factor)}} шт. по {{Math.round(r.values[0]/r.pieces)}} ккал</p>
     <ul class="ingredients">
       <li v-for="p in weights" :key="p.id">
         <span>{{p.name}}<template v-if="p.id==='qe'">
@@ -198,6 +218,8 @@ function toggle(i){checked.value=checked.value.includes(i)?checked.value.filter(
           <label v-else class="gramEdit eggEdit"><input id="eggs" inputmode="numeric" autocomplete="off" type="number" step="1" min="1" max="99999" aria-label="Количество перепелиных яиц" :value="valid?Math.round(number(amount)/eggWeight*100)/100:''" @input="enterEggs($event.target.value)" @keydown.enter="$event.target.blur()" @keydown.esc="reset"> шт.</label>
           <small class="eggEquivalent"><span class="printWeight">≈ {{format(eggCount)}} шт. · </span>Вес без скорлупы, около {{eggWeight}} г за штуку.<template v-if="partialEgg"> Размешайте яйца вилкой и отмерьте нужный вес.</template></small>
         </template>
+        <small v-if="pots&&valid" class="eggEquivalent">На горшочек {{format(weight(r.ingredients[p.id]*factor/potCount))}} {{p.id==='w'?'мл':'г'}}</small>
+        <small v-if="valid&&r.id===175&&p.id==='sour'" class="eggEquivalent">В начинку и для подачи по {{format(weight(r.ingredients.sour*factor/2))}} г</small>
         <small v-if="valid&&r.ingredients.yeast&&p.id==='cream'" class="eggEquivalent">В тесто {{format(r.ingredients.cream*2/3*factor)}} г, для слоёв {{format(r.ingredients.cream/3*factor)}} г</small>
         <small v-if="valid&&r.ingredients.yeast&&p.id==='sug'" class="eggEquivalent">В тесто и для посыпки по {{format(r.ingredients.sug/2*factor)}} г</small>
         <small v-if="valid&&(r.id===172||r.id===173)&&p.id==='sug'" class="eggEquivalent">В бисквит {{format(r.ingredients.sug*4/5*factor)}} г, в пропитку {{format(r.ingredients.sug/5*factor)}} г</small>
@@ -222,14 +244,15 @@ function toggle(i){checked.value=checked.value.includes(i)?checked.value.filter(
     <p v-if="factor!==1" class="scaledHint">Время указано для исходного объёма. Сохраняйте толщину слоя и размер кусочков. При необходимости готовьте в несколько заходов.</p>
     <ol><li v-for="(s,i) in r.steps" :key="i" :class="{done:checked.includes(i)}">
     <button @click="toggle(i)" :aria-pressed="checked.includes(i)" :aria-label="'Шаг '+(i+1)"><Check v-if="checked.includes(i)"/><span v-else>{{i+1}}</span></button><span>{{s}}<BunFold v-if="r.id===171&&i===3"/></span></li></ol>
-    <div v-if="r.ingredients.cream&&![171,174].includes(r.id)" class="tip"><Info/>Сливки жирностью 35–36% и венчики заранее охладите. Взбивайте на средней скорости. Когда след от венчика держит форму, остановитесь. Перед нанесением крема дайте основе полностью остыть. Храните десерт в холодильнике.</div>
-    <div v-if="safeTemp(r)" class="tip"><Info/>{{safeTemp(r)}}</div>
+    <div v-if="r.ingredients.cream&&!pots&&![171,174].includes(r.id)" class="tip"><Info/>Сливки жирностью 35–36% и венчики заранее охладите. Взбивайте на средней скорости. Когда след от венчика держит форму, остановитесь. Перед нанесением крема дайте основе полностью остыть. Храните десерт в холодильнике.</div>
+    <div v-if="safeTemp(r)&&!pots" class="tip"><Info/>{{safeTemp(r)}}</div>
     <div v-if="r.category==='Салаты'" class="tip"><Info/>Для ребёнка начните с четверти порции, примерно {{Math.round(perPlate[0]/4)}} ккал в дополнение к горячему.</div>
   </section>
 </div>
 <div class="safety">
   <p><b>Перед приготовлением.</b> Исключите даже следы куриных яиц и глютена. Используйте чистую посуду. Берите свежие цельные овощи, фрукты, зелень, мясо и рыбу без добавок и упаковки. Вымойте свежие овощи, фрукты, ягоды и зелень. Фарш делайте дома. Указан вес съедобной части.</p>
-  <p v-if="r.berries"><a href="#/info">Рекомендации по обработке замороженных ягод</a></p>
+  <p v-if="r.ingredients.jam">Любое малиновое варенье входит в семейные исключения. Для свежих и замороженных ягод действуют отдельные правила.</p>
+  <p v-if="r.berries&&rasp!=='jam'"><a href="#/info">Рекомендации по обработке замороженных ягод</a></p>
   <p v-if="r.ingredients.yeast">Семейное исключение действует только для сухих безглютеновых дрожжей «Парфэ Декор». Прессованные дрожжи исключены.</p>
   <p v-if="r.ingredients.crumb">Семейное исключение действует только для рисовых хлебцев Dr.Korner с молочным шоколадом.</p>
   <p v-for="p in packed" :key="p.id"><button @click="openPackage(p.id)">{{p.name}}</button> · {{db.labels[p.id]?db.labels[p.id].maker+' — '+db.labels[p.id].product+', партия '+db.labels[p.id].lot+', до '+db.labels[p.id].expires:'упаковка не проверена'}}</p>

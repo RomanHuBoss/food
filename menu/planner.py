@@ -40,7 +40,7 @@ def dishes(user):
             minutes=meal.minutes, active=meal.active, kind=meal.kind, pieces=meal.pieces, steps=meal.steps, missing=missing,
             ingredients={p.ingredient_id:p.grams for p in parts}, values=values,
             rating=round(meal.score or 0, 1), votes=meal.votes)
-        if str(meal.pk) in BERRIES and "bb" in result[meal.pk]["ingredients"]:
+        if str(meal.pk) in BERRIES:
             result[meal.pk]["berries"] = BERRIES[str(meal.pk)]
         if str(meal.pk) in APPLE_METHODS and "ap" in result[meal.pk]["ingredients"]:
             result[meal.pk]["microwave"] = APPLE_METHODS[str(meal.pk)]

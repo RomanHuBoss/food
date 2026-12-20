@@ -434,7 +434,7 @@ label.check{display:flex;gap:10px;align-items:flex-start;font-weight:590;cursor:
 .eggEdit input{width:74px;padding:4px}
 .withEggs{color:var(--ochre)}
 @media(max-width:480px){.ingredientNotice{font-size:13px;padding:14px}}
-.appleMethod,.velvetLink{border-radius:20px;margin-top:22px;border:1px solid #dfe5da;padding:17px 22px;background:#f3f5ed}
+.potGuide,.appleMethod,.velvetLink{border-radius:20px;margin-top:22px;border:1px solid #dfe5da;padding:17px 22px;background:#f3f5ed}
 .methodBar{display:flex;align-items:center;gap:12px 24px;flex-wrap:wrap}
 .methodBar h3{margin-right:auto}
 .methodBar .seg{margin:0}
@@ -445,13 +445,27 @@ label.check{display:flex;gap:10px;align-items:flex-start;font-weight:590;cursor:
 .velvetLink p{max-width:760px}
 .velvetLink a{font-size:14px;font-weight:700;flex-shrink:0}
 @media(max-width:820px){
-  .appleMethod,.velvetLink{padding:16px;margin-top:16px;font-size:14px}
+  .potGuide,.appleMethod,.velvetLink{padding:16px;margin-top:16px;font-size:14px}
   .velvetLink{align-items:flex-start;flex-direction:column}
   .methodBar .seg{display:flex;flex-basis:100%}
   .methodBar .seg button{flex:1;padding:9px 7px}
 }
 .berryBox{background:#edf2eb;border:1px solid #dfe7db;border-radius:20px;margin-top:24px;padding:22px 26px}
 .berryChoices{display:grid;grid-template-columns:1.35fr 1fr 1fr;align-items:center;gap:22px}
+.potTitle,.potTitle b{display:flex;gap:8px;align-items:center}
+.potTitle{justify-content:space-between;flex-wrap:wrap}
+.potTitle b>span{text-wrap:balance}
+.potVolume{white-space:nowrap}
+.potTitle b svg{color:var(--green);flex-shrink:0}
+.potTitle a,.warning a.link{font-size:14px;font-weight:700}
+.warning a.link{display:inline-block;margin-top:8px}
+.potGuide p{margin-top:8px;font-size:15px;line-height:1.55}
+.recipeHead img.filledApple{object-position:center 14%}
+@media screen and (max-width:760px){.recipeHead img.filledApple{aspect-ratio:1.55}}
+@media(min-width:681px){
+  .berryChoices.toppingOnly{grid-template-columns:1.4fr minmax(295px,1fr)}
+  .berryChoices.toppingOnly>div{grid-column:auto}
+}
 .berryChoices label{font-size:14px;font-weight:700;min-width:0}
 .berryChoices select{background:#fffefa;margin-top:6px;padding:10px;font-weight:550;font-size:15px}
 .berryChoices h3{margin-bottom:5px}
@@ -526,6 +540,9 @@ label.check{display:flex;gap:10px;align-items:flex-start;font-weight:590;cursor:
   .instructions{padding-left:5mm}
   .recipeBody h2{font-size:22pt}
   .printWeight{display:inline}
+  .potTitle a,.potTitle svg,.warning a.link{display:none}
+  .potGuide{margin-top:3mm;border:0;border-radius:0;border-bottom:1px solid;padding:0 0 2mm}
+  .potGuide,.potGuide p{font-size:9pt;line-height:1.35}
   .methodBar,.velvetLink,.appleMethod:not(:has(.microwaveHelp)),.blocked .appleMethod{display:none}
   .appleMethod{padding:0;margin:0;border:0}
   .microwaveHelp{font-size:9pt;line-height:1.32;border:0;border-bottom:1px solid #aaa;margin:0;padding:2mm 0;gap:2px}

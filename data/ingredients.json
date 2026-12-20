@@ -371,7 +371,7 @@
       0.64,
       12.17
     ],
-    "packaged": true,
+    "packaged": false,
     "source_name": "Голубика"
   },
   {
@@ -401,7 +401,7 @@
       0.81,
       12.55
     ],
-    "packaged": true,
+    "packaged": false,
     "source_name": "Малина"
   },
   {
@@ -870,6 +870,21 @@
     "source_name": "Смесь муки без глютена"
   },
   {
+    "id": "tvorog",
+    "row": 284,
+    "category": "Молочные продукты",
+    "name": "Творог 5% без добавок",
+    "fdc": 0,
+    "values": [
+      117,
+      15,
+      5,
+      3
+    ],
+    "packaged": true,
+    "source_name": "Творог"
+  },
+  {
     "id": "curd",
     "row": 285,
     "category": "Молочные продукты",
@@ -973,6 +988,21 @@
     ],
     "packaged": true,
     "source_name": "Крахмал кукурузный"
+  },
+  {
+    "id": "jam",
+    "row": 446,
+    "category": "Сладкие продукты",
+    "name": "Малиновое варенье",
+    "fdc": 0,
+    "values": [
+      272,
+      0,
+      0,
+      68
+    ],
+    "packaged": false,
+    "source_name": "Варенье малиновое"
   },
   {
     "id": "sug",
